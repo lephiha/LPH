@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Le Phi Ha — Software Engineer × Photographer. Building with logic. Creating with vision.">
@@ -8,15 +8,58 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css?v=20261009-about2">
-</head>
-<body>
+  <link rel="stylesheet" href="assets/css/hero-lanyard.css">
+  <link rel="stylesheet" href="assets/css/about.css">
+<link rel="icon" type="image/png" href="assets/images/logo.png?v=lph1"></head>
+<body class="home-v2">
+  <div class="hero-loader" id="hero-loader" role="status" aria-label="Đang tải portfolio"><div><div class="loader-number"><span id="load-value">0</span><em>%</em></div><div class="loader-track"><i id="load-bar"></i></div></div></div>
+  <script src="assets/js/hero-loader.js"></script>
   <div class="grain" aria-hidden="true"></div>
-  <header class="nav"><a class="logo" href="#top">LPH<span class="dot">.</span></a><button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span></button><nav><a class="active" href="#top">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="photography.html">Photography</a><a class="external" href="https://lephiha.github.io/Web_CV_LePhiHa/" target="_blank" rel="noopener noreferrer" title="Open CV">CV ↗</a><a href="#contact">Contact</a></nav></header>
+  <header class="nav"><button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span></button><nav aria-label="Main navigation"><i class="nav-indicator" aria-hidden="true"></i><a class="active" href="#top">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="photography.html">Photography</a><a class="external" href="https://lephiha.github.io/Web_CV_LePhiHa/" target="_blank" rel="noopener noreferrer" title="Open CV">CV ↗</a><a href="#contact">Contact</a></nav></header>
 
   <main id="top">
-    <section class="hero section-pad"><div class="hero-layout"><div class="hero-copy"><div class="hero-top"><span class="eyebrow hero-reveal">01 — Introduction</span><span class="hero-location hero-reveal">Based in Vietnam<br>Available worldwide</span></div><p class="kicker hero-reveal">Le Phi Ha <i>·</i> Software Engineer × Photographer</p><h1><span class="line hero-reveal">Building with</span><span class="line accent hero-reveal">logic.</span><span class="line hero-reveal">Creating with <em>vision.</em></span></h1><p class="hero-description hero-reveal">I build thoughtful systems and photograph the spaces between things — where structure meets feeling.</p><div class="hero-actions hero-reveal"><a class="hero-cta" href="#work">Explore selected work <span>↗</span></a><span class="scroll-note">Scroll to explore <b>↓</b></span></div></div><div class="hero-visual hero-reveal"><div class="hero-image-frame"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85" alt="Photography placeholder — replace with Le Phi Ha portrait or artwork"></div><div class="hero-image-note"><span>Image study / 001</span><span>Replace with personal photograph</span></div></div></div></section>
+    <section class="hero hero-lanyard section-pad" aria-labelledby="hero-title">
+      <div class="hero-particles" aria-hidden="true"></div>
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <h1 id="hero-title" class="hero-reveal">LÊ PHI <span>HÀ</span></h1>
+          <p class="kicker hero-reveal">FULLSTACK DEVELOPER — SOFTWARE ENGINEER<br>PHOTOGRAPHER — MEDIA CREATOR</p>
+          <p class="hero-description hero-reveal">Đam mê công nghệ, yêu thích sáng tạo và ghi lại những khoảnh khắc qua ống kính.</p>
+          <div class="hero-actions hero-reveal"><a class="hero-cta" href="#work">EXPLORE SELECTED WORK</a></div>
+        </div>
+        <div class="lanyard-stage" id="lanyard-stage" aria-label="Thẻ portfolio tương tác của Lê Phi Hà">
+          <div class="lanyard-fallback" id="lanyard-fallback"><div class="static-strap">LPH · LPH · LPH</div><article class="identity-card"><div class="card-meta"><b>LPH.</b><span>IDENTITY / PORTFOLIO</span></div><h2>DEVELOPER</h2><img src="assets/images/avatar.JPG" alt="Chân dung Lê Phi Hà" fetchpriority="high"><h3>LÊ PHI HÀ</h3><p>SOFTWARE ENGINEER × PHOTOGRAPHER</p><div class="card-footer">PORTFOLIO <span>EST. 2026</span></div></article></div>
 
-    <section id="about" class="about section-pad section-dark"><div class="section-head"><span class="eyebrow">02 — About</span><span class="section-index">01 / 05</span></div><div class="about-grid"><div class="portrait-wrap reveal"><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=1000&q=85" alt="Portrait placeholder for Le Phi Ha" loading="lazy"><span class="image-label">Portrait / replace image</span></div><div class="about-copy"><h2 class="display reveal">Two disciplines.<br><em>One point of view.</em></h2><p class="lead reveal">I’m Le Phi Ha — a software engineer who likes to make things work beautifully, and a photographer who likes to notice what others miss.</p><p class="body-copy reveal">My work moves between architecture and atmosphere: building products that bring clarity to complex workflows, and making photographs that hold onto a feeling. The medium changes. The curiosity doesn’t.</p><a class="text-link reveal" href="#contact">Let’s make something <span>↗</span></a></div></div></section>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="about-profile" aria-labelledby="about-title">
+      <div class="about-ambient" aria-hidden="true"></div>
+      <div class="about-shell">
+        <h2 id="about-title" class="about-title about-enter">ABOUT <span>ME</span></h2>
+        <div class="about-columns">
+          <div class="about-personal about-enter">
+            <p class="about-eyebrow about-stagger">XIN CHÀO, TÔI LÀ</p>
+            <h3 class="about-name about-stagger">Lê Phi<br><span>Hà</span></h3>
+            <p class="about-role about-stagger">FULLSTACK DEVELOPER · PHOTOGRAPHER</p>
+            <p class="about-description about-stagger">Tôi yêu thích việc xây dựng những sản phẩm bằng công nghệ và kể những câu chuyện qua hình ảnh.</p>
+            <a class="about-connect about-stagger" href="#contact">Kết nối với tôi <span aria-hidden="true">↗</span></a>
+          </div>
+          <figure class="about-portrait about-enter">
+            <div class="about-portrait-motion"><div class="about-portrait-reveal" data-mask-state="unavailable"><img class="about-portrait-base" src="assets/images/about-portrait.png" alt="Lê Phi Hà mặc sơ mi trắng và đeo kính" loading="lazy" decoding="async" width="1024" height="1536"><div class="about-mask-layer" aria-hidden="true" hidden></div></div></div>
+          </figure>
+          <div class="about-expertise about-enter">
+            <p class="about-eyebrow about-stagger">CÔNG NGHỆ × SÁNG TẠO</p>
+            <h3 class="about-heading about-stagger">Không chỉ viết code.<br><span>Tạo ra giá trị.</span></h3>
+            <p class="about-description about-stagger">Tốt nghiệp ngành Công nghệ thông tin tại <strong class="about-school">Học viện Kỹ thuật Mật mã</strong>, tôi tập trung vào phát triển phần mềm, xây dựng ứng dụng web và các hệ thống phục vụ nhu cầu thực tế.</p>
+            <p class="about-description about-stagger">Từ ý tưởng, thiết kế, lập trình đến triển khai và vận hành, tôi luôn tìm kiếm sự kết hợp giữa công nghệ và sáng tạo.</p>
+            <ol class="about-fields about-stagger"><li><span>01 —</span> Software Engineering</li><li><span>02 —</span> Fullstack Development</li><li><span>03 —</span> Photography &amp; Media</li></ol>
+            <a class="about-projects about-stagger" href="#work">Khám phá dự án <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="work" class="work section-pad"><div class="section-head"><span class="eyebrow">03 — Selected Work</span><span class="section-index">02 / 05</span></div><div class="work-intro"><h2 class="display reveal">Systems made<br><em>human.</em></h2><p class="body-copy reveal">A selection of software built for real people, real operations, and the messy middle between an idea and its everyday use.</p></div><div class="projects">
       <article class="project project-large reveal"><div class="project-image tone-olive"><div class="mock-ui"><div class="mock-bar"></div><div class="mock-row"></div><div class="mock-chart"></div><div class="mock-row short"></div></div></div><div class="project-meta"><span class="project-no">01 / 04</span><div><h3>Accounting<br>Management Software</h3><p>Financial operations, made clearer.</p></div><span class="project-type">Product / Internal tools</span></div></article>
@@ -33,4 +76,10 @@
   </main>
   <footer class="footer section-pad"><div><a class="logo" href="#top">LPH<span class="dot">.</span></a><p>Building with logic.<br>Creating with vision.</p></div><div class="footer-links"><a href="#about">About</a><a href="#work">Work</a><a href="photography.html">Photography</a><a href="#contact">Contact</a></div><div><p>© 2026 Le Phi Ha</p><a href="#top" class="top">Back to top ↑</a></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="assets/js/main.js?v=20261009-hero-fix"></script><script src="assets/js/marquee.js?v=20261009-brand-logo"></script><script src="assets/js/photo-marquee.js?v=20261009-photo"></script><script src="assets/js/contact-footer.js?v=20261009-logo-pointer"></script>
+  <script type="module" src="assets/js/hero-lanyard.js"></script>
+  <script src="assets/js/hero-ambient.js"></script>
+  <script src="assets/js/floating-nav.js"></script>
+  <script src="assets/js/about.js"></script>
+  <script type="module" src="assets/js/about-mask.js"></script>
 </body></html>
+

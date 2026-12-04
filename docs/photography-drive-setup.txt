@@ -1,0 +1,104 @@
+LPH PHOTOGRAPHY - GOOGLE DRIVE INTEGRATION
+Updated: 2026-12-04
+
+STATUS AND CONFIGURATION
+Integration is complete. Live verification used the existing Live Server at
+http://127.0.0.1:5500/LPH/photography.html, without Google login.
+The API key, root folder ID and Cloud restrictions were not changed.
+Configuration remains assets/js/photography/config.js; metadata TTL is 300000ms.
+No billing, OAuth or restriction changes are required for the verified archive.
+
+PUBLICATION AND REAL ACCESS CONTROL
+All publicly readable folders under the configured root are now published.
+Year albums sort descending, followed by Family, Playlist nhac, Tot nghiep C3,
+Tot nghiep dai hoc, then other non-year folders in natural name order.
+New folders are discovered after cache expiry or manual refresh. Root/subalbum
+folder contents are probed anonymously; permission/not-found folders are omitted.
+Direct links still validate ancestry under the configured root. Old year-only,
+publicAlbumIds, excludedFolderIds and music/special-folder filters are no longer
+used as publication gates. Config.js itself was not edited.
+Family, Playlist and both graduation albums were explicitly requested for display
+and verified publicly accessible. Drive sharing remains actual access control;
+the portfolio never grants access to restricted files or changes sharing.
+The previous report about hidden special albums is historical and superseded by
+this explicit publication change. See photography-all-albums-verification.txt.
+
+ALBUMS AND IMAGES
+Album pages use album.html?id=FOLDER_ID and retain resource keys when available.
+Folder and image listings paginate automatically. A cover.jpg is preferred;
+otherwise the first image in natural filename order is selected. Cover selection
+only uses direct images of the corresponding folder, never child-folder images.
+Matching is case-insensitive: cover.jpg first, then cover with a supported image
+extension (jpeg/png/webp/avif/gif/bmp/tif/tiff/heic/heif/svg/ico/jxl/apng/jfif/jpe).
+The file must also have an image MIME type. Cover images remain in the gallery.
+An album without direct images shows the empty-cover placeholder even when it
+has child albums. Recursive counting still includes permitted child images.
+No cover file ID is hardcoded. Changes, deletions and same-ID replacements are
+reconciled after metadata expiry or manual refresh.
+Nested folders have internal album cards and breadcrumbs. Counts include their
+permitted descendants; the current-folder gallery displays its own images.
+The live root has ten albums. Nested behavior was
+verified using controlled responses, not invented live content.
+
+Masonry keeps natural landscape and portrait proportions. Gallery DOM is loaded
+in batches of 36; the lightbox can navigate the full current-folder image list.
+Lazy previews load near the viewport. Drive thumbnailLink previews decode both
+JPEG and HEIF in the verified archive. Size substitutions on returned thumbnail
+URLs are best-effort, not a guaranteed Drive resizing API. These links expire;
+failed previews refresh metadata before retrying, then fall back to original
+media. They are not stored as permanent assets. Google documents limitations
+for direct thumbnailLink use in web applications; an optional same-origin image
+proxy can provide a more controlled delivery path. It is not required by the
+successful local tests and is not implemented in this static site.
+
+CACHE AND AUTOMATIC UPDATES
+Metadata is cached in memory/sessionStorage for five minutes. Visible pages
+revalidate automatically after expiry without navigation. Hidden tabs defer
+requests; an open lightbox or playing media defers automatic UI refresh. The refresh button
+invalidates metadata immediately. Network failures preserve existing content;
+permission failures clear it. Browser HTTP caching is disabled for metadata.
+The v3-all metadata namespace prevents reuse of previous image-only listings
+and filtered folder discovery.
+Original-media Blob caching is limited to 24 entries and 64MB of encoded data;
+eviction and teardown revoke URLs. Concurrent Drive requests remain limited.
+A new image in a permitted folder appears after successful revalidation. This
+was tested with a controlled metadata addition. Actual five-minute live refresh
+was also measured, but no file was uploaded to the user's Drive during testing.
+
+AUDIO / VIDEO
+MIME types separate images, audio and video; audio/video never enter masonry,
+cover selection or the photo lightbox. Album cards report image and media counts.
+Native audio/video players are rendered in a separate responsive section.
+preload=none and deferred source assignment avoid downloading before a tap.
+Direct Drive API alt=media URLs let the browser use Range requests, seek and
+stream large files without buffering entire videos into JavaScript Blobs.
+The same existing restricted browser API key is used; Cloud config is unchanged.
+Only one player runs at a time. Metadata refresh preserves unchanged player DOM.
+Permission failures remove players. Unsupported codecs/network/access failures
+show retry and a Drive viewing fallback; no transcoding service is included.
+Actual playlist: one JPEG cover and 41 videos, no audio at verification time.
+MP4 playback was verified live; audio was verified using a controlled WAV fixture.
+Not all MOV codecs are supported by every browser. Current live media has no
+resource keys; native media playback for key-protected files remains unverified.
+
+
+LIGHTBOX
+Fullscreen dialog supports arrows, ESC, Home/End, focus return and adjacent
+preview preloading. Zoom supports buttons, wheel, double-click and + / - / 0.
+Touch supports pinch, drag while zoomed, and previous/next swipe at 1x.
+Higher-resolution previews load on zoom. Layout dimensions remain stable.
+Reveal, hover and page transitions respect prefers-reduced-motion.
+
+PRODUCTION
+Internal navigation and assets use relative paths, compatible with deployment
+at https://phiha.landvia.vn. No local port is hardcoded into application links.
+Keep the existing approved production referrers and API restrictions. Production
+network behavior remains unverified until deployment; nothing was deployed.
+If hosting imposes a CSP, it must permit the Google API/image hosts used here
+and Blob image URLs. Optional imageProxyUrl must point to a same-origin service
+that validates publication before fetching and resizing content.
+
+OFFICIAL REFERENCES
+https://developers.google.com/workspace/drive/api/reference/rest/v3/files
+https://developers.google.com/workspace/drive/api/guides/manage-sharing
+https://developers.google.com/workspace/drive/api/guides/resource-keys

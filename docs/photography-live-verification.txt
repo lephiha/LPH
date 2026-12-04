@@ -1,0 +1,74 @@
+HISTORICAL REPORT: the six-album publication policy below has been superseded.
+See photography-all-albums-verification.txt for the current ten-album policy.
+
+LPH PHOTOGRAPHY - LOCAL VERIFICATION REPORT
+Date: 2026-12-04
+Origin: http://127.0.0.1:5500 (existing Live Server)
+
+REAL DRIVE DATA - anonymous browser requests from Photography
+Year    Images    HEIF    Subfolders
+2026      320       13       0
+2025       86       16       0
+2024      159        3       0
+2023      236       31       0
+2022       66        5       0
+2021       96        7       0
+TOTAL     963       75       0
+The other 888 images are JPEG. Counts include image cover files where present.
+All six covers loaded. All 963 image IDs were compared against Drive listings.
+All 963 previews decoded successfully: 0 failures, including all 75 HEIF files.
+
+BROWSER VERIFICATION
+- Desktop and mobile: actual six albums, internal detail navigation, masonry,
+  preserved photo proportions, load-more and no horizontal overflow.
+- Floating navbar computed styling matches Home; Photography remains active.
+- Actual images: fullscreen, next/previous, desktop zoom/pan, mobile pinch/swipe.
+- No browser JavaScript errors in the tested flows.
+- Actual TTL: same page remained open for 301047ms between metadata updates;
+  two successful root responses, one navigation, six albums, no page reload.
+- JPEG/HEIF samples from each year decoded at enlarged preview resolution.
+
+CONTROLLED TESTS - deliberately distinct from live-data verification
+- Added metadata image appears automatically after expiry; existing tile DOM
+  survives refresh. No files were written to Drive.
+- Refresh pauses while lightbox is open and while the tab is hidden, then resumes.
+- Nested album cards, breadcrumbs and child galleries work with fixture folders.
+- Permission-revoked responses clear gallery content.
+- Service tests cover pagination, sorting, recursive covers/counts, ancestry,
+  exclusions, resource keys, concurrency, retries, timeout and cache boundaries.
+- Original Blob memory cache stays under 64MB; disposal releases cached URLs.
+A newly uploaded real Drive file was not available for an end-to-end addition
+check. Live expiry/revalidation and controlled new-file behavior passed separately.
+
+ACCESS CONTROL FINDING - OWNER ACTION REQUIRED
+These excluded folders remain accessible anonymously on Drive:
+Family: 1GC1jn7LNcnB-t5JfuvkyRCDgAaYPLWLY
+Tot nghiep C3: 10DpT9FGFHM8Mch85YyqD-7XHo_MEH11Z
+Tot nghiep dai hoc: 1lVafN1HWKb1_ZSOSbjpTUC07d8mcPGbh
+For each: metadata 200, child listing 200, shared=true, canListChildren=true.
+Sample image content: HTTP 206 for bytes=0-1023, no Google login, credentials
+omitted. Responses were canceled; full private images were not downloaded.
+Permission ACL lists were not available; the claim is based on actual access.
+Portfolio publication checks deny direct UI links but cannot secure public files.
+Restrict Drive sharing; account for inherited access from the public root.
+
+EVIDENCE (workspace QA directory, outside the portfolio repository)
+D:/LPH/.qa/photo-real-audit.json
+D:/LPH/.qa/photo-live-ui-result.json
+D:/LPH/.qa/photo-all-previews.json
+D:/LPH/.qa/live-cache-ttl.json
+D:/LPH/.qa/photo-access-real.json
+D:/LPH/.qa/photography-live-desktop.png
+D:/LPH/.qa/photography-live-mobile.png
+D:/LPH/.qa/photography-live-gallery.png
+D:/LPH/.qa/photography-live-zoom.png
+D:/LPH/.qa/photography-live-mobile-zoom.png
+
+SCOPE
+Only Photography pages, its CSS/JS and documentation changed in this task.
+New zoom.js provides lightweight requestAnimationFrame-based image interaction.
+API key, Folder ID, TTL and Cloud restrictions remain unchanged.
+Home, About, Work, Contact, Projects and shared navbar assets remain unchanged
+relative to this task's starting snapshot; pre-existing workspace edits retained.
+Production-relative URLs prepared for https://phiha.landvia.vn; production itself
+was not tested. No commit, push or deployment performed.

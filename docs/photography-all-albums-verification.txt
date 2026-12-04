@@ -1,0 +1,67 @@
+PHOTOGRAPHY - ALL PUBLIC ALBUMS / MEDIA VERIFICATION
+Date: 2026-12-04. All local browser tests used port 5500.
+
+CURRENT PUBLICATION
+Verified exact live order:
+2026, 2025, 2024, 2023, 2022, 2021, Family, Playlist nhac,
+Tot nghiep C3, Tot nghiep dai hoc.
+All ten folder listings returned HTTP 200 without Google login.
+Legacy exclusions and year-only conditions are removed. Future non-year albums
+are discovered after metadata expiry. Restricted/unavailable folders are omitted
+based on an actual child-list request, not merely a filename filter.
+Direct links continue to require ancestry within the configured root.
+
+COVERS / PHOTOGRAPHS
+Existing local-folder cover selection remains: case-insensitive cover.jpg first,
+other supported cover image extensions next, then first natural filename image.
+Covers remain in the image gallery. Audio/video cannot become photo covers.
+Masonry, photo lightbox/zoom, image lazy loading, reveal and responsive code remain.
+All ten real cover previews decoded successfully after scrolling into view.
+Desktop album grid verified as three columns; mobile has no horizontal overflow.
+
+REAL MEDIA VERIFICATION
+Playlist contains 1 JPEG image and 41 videos (40 MP4, 1 QuickTime); no audio.
+All 41 appear as video players; only the JPEG appears in photo masonry.
+No video source is assigned before a play action (preload none).
+A real 360x640 MP4 played successfully inside the album page:
+readyState 4, duration 22.766667s, currentTime advanced to 1.462153s.
+No full-file JavaScript Blob buffering: native players stream directly from API.
+The year albums and university graduation also include videos; the same player
+section handles them without treating video as images.
+Family detail: 60 photos. C3: 52 photos. University: 42 photos, 1 video.
+Real mobile touch playback and seeking to 5 seconds also passed.
+No browser JavaScript errors in the live tested flows.
+
+CONTROLLED REGRESSION CHECKS
+Service tests: exact order, old exclusion flags ignored, folder access checks,
+new non-year folder after five-minute metadata boundary, image/audio/video MIME
+separation, cover counts, media URL and unauthorized direct-link denial.
+Cover regressions: 16 extensions, casing, natural ordering, local-folder-only
+selection, gallery inclusion, expiry, manual refresh and modifiedTime handling.
+Browser tests: source assignment deferred until tap, real WAV audio decoding and
+playback on mobile emulation, unsupported-video retry/fallback, nested folders,
+new non-year folder discovered after expiry, and permission revocation clears
+players. The audio fixture is controlled because no live audio exists currently.
+Existing cache-refresh cover browser tests passed at port 5500.
+No Drive files were uploaded, edited or shared during tests.
+
+LIMITATIONS
+Native codec support depends on the browser. Retry and a Drive viewing link are
+provided for unsupported content; no video transcoding was introduced.
+Current media has no resource keys; key-protected native playback is unverified.
+Production has not been deployed or exercised by this local verification.
+
+EVIDENCE - D:/LPH/.qa (outside the portfolio repository)
+photo-all-live-audit.json, photo-all-live-ui.json
+photo-all-service.test.mjs, photo-all-media-fixture.cjs
+photo-cover.test.mjs, photo-cover-browser.cjs, photo-all-final-visual.cjs
+photography-all-desktop.png, photography-all-mobile.png
+photography-playlist-desktop.png, photography-playlist-mobile.png
+
+SCOPE
+Only Photography pages/assets/documentation edited. The API key, root folder ID,
+config.js and Google Cloud settings remain unchanged. No Home/About/Work/Contact
+changes. No commit, push or deployment.
+
+REFERENCE
+https://developers.google.com/workspace/drive/api/guides/manage-downloads

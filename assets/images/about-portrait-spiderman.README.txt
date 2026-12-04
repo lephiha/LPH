@@ -1,0 +1,17 @@
+﻿Spider-Man mask reveal assets
+
+Base: about-portrait.png, 1024 x 1536 transparent PNG.
+Alternate: about-portrait-spiderman.png, 1024 x 1536 transparent PNG.
+Reference supplied by the user: spiderman.png (mask design only).
+The alternate was created with built-in imagegen using the base portrait as edit target.
+
+about-mask.js precomposes the fitted head/neck region once on the original canvas, then clips that region and applies the
+cursor-following radial reveal. Outside that polygon, the base is the only image
+source: shirt, hands and body never switch to a different character or pose.
+The head alignment is calibrated in fitHead() for this exact pair of images.
+
+Configuration: ../js/about-portrait-config.js.
+Assets decode before interaction is enabled; canvas size mismatches are rejected.
+Desktop exit duration: 600ms. Touch tap and Enter/Space toggle; Escape clears.
+Scrolling remains native. Reduced motion disables smoothing/fades.
+
