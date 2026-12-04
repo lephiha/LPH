@@ -1,20 +1,24 @@
 ﻿import { ZALO_QR_IMAGE } from './hero-config.js';
+import { prepareFallback } from './hero-fallback.js';
 import { AutoFlipClock } from './hero-auto-flip.js';
 const stage = document.getElementById('lanyard-stage');
 const fallback = document.getElementById('lanyard-fallback');
+prepareFallback(fallback);
 stage.tabIndex = 0;
 stage.setAttribute('role', 'button');
 stage.setAttribute('aria-label', 'Identity card. Drag to move, click or press Enter to flip.');
+const mobile = matchMedia('(max-width: 800px), (pointer: coarse)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let disposed = false, cleanup = () => {};
-const abort = () => { disposed = true; cleanup(); fallback.hidden = false; stage.removeAttribute('tabindex'); stage.removeAttribute('role'); window.LPHHero?.finish(); };
+const abort = () => { disposed = true; cleanup(); fallback.hidden = false;stage.dataset.renderer='fallback'; stage.removeAttribute('tabindex'); stage.removeAttribute('role'); window.LPHHero?.fallback(); };
 window.addEventListener('lph:hero-timeout', abort, { once: true });
 async function init() {
+  if (window.LPHHero?.timedOut) { abort(); return; }
   const T = await import('./vendor/three.module.js');
   if (disposed) return;
   window.LPHHero?.progress(35);
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile.matches ? 1.5 : 1.75));
   renderer.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(35, 1, .1, 100); camera.position.set(0, 0, 12);
@@ -24,12 +28,13 @@ async function init() {
   const resources = [];
   const own = value => { resources.push(value); return value; };
   let frame = 0, inView = true, started = false, last = 0, accumulator = 0;
+  let compiling = false, disposeAfterCompile = false;
   const handlers = new AbortController();
   let observer, resizeObserver;
-  cleanup = () => { cancelAnimationFrame(frame); handlers.abort(); observer?.disconnect(); resizeObserver?.disconnect(); resources.forEach(r => r.dispose()); renderer.dispose(); renderer.domElement.remove();stage.querySelector(".lanyard-touch-target")?.remove(); };
+  cleanup = () => { cancelAnimationFrame(frame); handlers.abort(); observer?.disconnect(); resizeObserver?.disconnect(); renderer.domElement.remove();stage.querySelector(".lanyard-touch-target")?.remove(); if(compiling){disposeAfterCompile=true;return;} resources.forEach(r => r.dispose()); renderer.dispose(); };
   const image = new Image(); image.src = 'assets/images/avatar.JPG';
   const qrImage = new Image(); if (ZALO_QR_IMAGE) qrImage.src = ZALO_QR_IMAGE;
-  await Promise.all([image.decode().catch(() => {}), ZALO_QR_IMAGE ? qrImage.decode().catch(() => {}) : Promise.resolve(), document.fonts.ready]);
+  await Promise.all([image.decode(), ZALO_QR_IMAGE ? qrImage.decode() : Promise.resolve(), document.fonts.ready]);
   if (disposed) return;
   window.LPHHero?.progress(65);
   async function texture(back) {
@@ -82,6 +87,7 @@ async function init() {
   const ropeGeo=own(new T.BufferGeometry());const ropeArray=new Float32Array(9*2*3);ropeGeo.setAttribute('position',new T.BufferAttribute(ropeArray,3));const indices=[];for(let i=0;i<8;i++){let a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}ropeGeo.setIndex(indices);const strap=new T.Mesh(ropeGeo,ropeMat);strap.frustumCulled=false;scene.add(strap);
   const points=Array.from({length:10},(_,i)=>({p:new T.Vector3(0,3.8-i*.33,0),old:new T.Vector3(0,3.8-i*.33,0),inv:i===0?0:i===9?1:3}));
   const anchor=points[0].p.clone();let link=.24; points[9].p.copy(points[8].p).add(new T.Vector3(0,-2,0));points[9].old.copy(points[9].p);
+  let motionTime=0,idleWeight=0;
   let yaw=0,yawV=0,flip=0,drag=null,hovering=false,target=new T.Vector3(), offset=new T.Vector3();
   const autoFlip = new AutoFlipClock();
   stage.dataset.cardFace = "front";
@@ -104,23 +110,35 @@ async function init() {
     return velocity < 0.000001 && direction.y < -.996 && Math.abs(yaw-flip) < .025 && Math.abs(yawV) < .04;
   }
   stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flipCard();}},{signal:handlers.signal});
+  // Declare touch-action on the projected card before contact. Capture on the
+  // actual target and handle bubbling events on stage, including cancellation.
   const canvas=renderer.domElement; const touchTarget=document.createElement("div");touchTarget.className="lanyard-touch-target";touchTarget.setAttribute("aria-hidden","true");stage.append(touchTarget);
   stage.addEventListener('pointerdown',e=>{
-    if(e.button!==0||drag)return;pointer(e);if(!ray.intersectObjects([shell,face,reverse]).length)return;
+    if(e.button!==0||!e.isPrimary||drag)return;pointer(e);if(e.target!==touchTarget&&!ray.intersectObjects([shell,face,reverse]).length)return;
     autoFlip.reset();
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,time:performance.now()};offset.copy(points[8].p).sub(hit);target.copy(points[8].p);canvas.setPointerCapture(e.pointerId);canvas.classList.add('is-dragging');canvas.style.touchAction='none';wake();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,touch:e.pointerType!=='mouse',dx:0,owner:e.target,time:performance.now()};offset.copy(points[8].p).sub(hit);target.copy(points[8].p);drag.owner.setPointerCapture(e.pointerId);canvas.classList.add('is-dragging');canvas.style.touchAction='none';wake();
   },{signal:handlers.signal});
-  canvas.addEventListener('pointermove',e=>{
+  stage.addEventListener('pointermove',e=>{
     if (!drag) {
       if (e.pointerType === 'mouse') { pointer(e); const over=ray.intersectObjects([shell,face,reverse]).length>0; if(hovering&&!over)autoFlip.reset(); hovering=over; }
       return;
     }
     if(drag.id!==e.pointerId)return;
+    drag.dx=e.clientX-drag.x;
     drag.moved ||= Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6;
     target.copy(pointer(e)).add(offset);const delta=target.clone().sub(anchor);delta.clampLength(0,link*8*.98);target.copy(anchor).add(delta);target.z=Math.max(-.6,Math.min(.6,(e.clientX-drag.x)*.002));
   },{signal:handlers.signal});
-  function release(e){if(!drag||drag.id!==e.pointerId)return;const click=!drag.moved&&performance.now()-drag.time<400;drag=null;hovering=false;autoFlip.reset();canvas.classList.remove('is-dragging');canvas.style.touchAction='pan-y';if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(click&&e.type==='pointerup')flipCard();}
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,release,{signal:handlers.signal});
+  function resetPose(){for(let i=0;i<10;i++){points[i].p.set(anchor.x,anchor.y-Math.min(i,8)*link-(i===9?2:0),0);points[i].old.copy(points[i].p);}yaw=flip;yawV=0;}
+  function release(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    const current=drag,click=!current.moved&&performance.now()-current.time<500;
+    drag=null;hovering=false;autoFlip.reset();canvas.classList.remove('is-dragging');canvas.style.touchAction='pan-y';
+    if(current.owner.hasPointerCapture(e.pointerId))current.owner.releasePointerCapture(e.pointerId);
+    if(reduced.matches)resetPose();
+    if(click&&e.type==='pointerup')flipCard();
+    wake();
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,release,{signal:handlers.signal});
   canvas.addEventListener('pointerleave',()=>{if(hovering)autoFlip.reset();hovering=false;},{signal:handlers.signal});
   function step(dt){
     for(let i=1;i<points.length;i++){const q=points[i],v=q.p.clone().sub(q.old).multiplyScalar(i===9?(Math.round(flip/Math.PI)%2?.966:.984):.988).clampLength(0,.16);q.old.copy(q.p);q.p.add(v);q.p.y-=9.8*dt*dt;}
@@ -129,30 +147,38 @@ async function init() {
       points[0].p.copy(anchor);
       for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];const d=b.p.clone().sub(a.p);const len=d.length();if(len<1e-6)continue;const rest=i===9?2:link;const ia=drag&&i-1===8?.15:a.inv,ib=drag&&i===8?.15:b.inv;d.multiplyScalar((len-rest)/len/(ia+ib));if(ia)a.p.addScaledVector(d,ia);b.p.addScaledVector(d,-ib);}
     }
-    yawV+=((flip-yaw)*22-yawV*8)*dt;yaw+=yawV*dt;
+    const desiredYaw=flip+(drag?.touch?Math.max(-.32,Math.min(.32,drag.dx*.004)):0);
+    yawV+=((desiredYaw-yaw)*22-yawV*8)*dt;yaw+=yawV*dt;
   }
   const down=new T.Vector3(0,-1,0),quat=new T.Quaternion(),spin=new T.Quaternion();
   function draw(){
-    card.position.copy(points[8].p);const direction=points[9].p.clone().sub(points[8].p).normalize();quat.setFromUnitVectors(down,direction);spin.setFromAxisAngle(new T.Vector3(0,1,0),yaw);card.quaternion.copy(quat).multiply(spin);
-    for(let i=0;i<9;i++){const p=points[i].p;const tangent=points[Math.min(8,i+1)].p.clone().sub(points[Math.max(0,i-1)].p);const side=new T.Vector3(-tangent.y,tangent.x,0).normalize().multiplyScalar(.105);for(let j=0;j<2;j++){let idx=(i*2+j)*3;ropeArray[idx]=p.x+side.x*(j?1:-1);ropeArray[idx+1]=p.y+side.y*(j?1:-1);ropeArray[idx+2]=p.z;}}
+    // Render-only idle sway keeps the automatic flip's physics-settled check valid.
+    const sway=idleWeight*(Math.sin(motionTime*1.05)*.028+Math.sin(motionTime*.53)*.012);
+    card.position.copy(points[8].p);card.position.x+=sway;const direction=points[9].p.clone().sub(points[8].p).normalize();quat.setFromUnitVectors(down,direction);spin.setFromAxisAngle(new T.Vector3(0,1,0),yaw);card.quaternion.copy(quat).multiply(spin);card.rotateZ(Math.sin(motionTime*1.05)*.018*idleWeight);
+    for(let i=0;i<9;i++){const p=points[i].p;const tangent=points[Math.min(8,i+1)].p.clone().sub(points[Math.max(0,i-1)].p);const side=new T.Vector3(-tangent.y,tangent.x,0).normalize().multiplyScalar(.105);for(let j=0;j<2;j++){let idx=(i*2+j)*3;ropeArray[idx]=p.x+sway*(i/8)**2+side.x*(j?1:-1);ropeArray[idx+1]=p.y+side.y*(j?1:-1);ropeArray[idx+2]=p.z;}}
     card.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(card);const a=bounds.min.clone().project(camera),b=bounds.max.clone().project(camera);const sw=stage.clientWidth,sh=stage.clientHeight;touchTarget.style.left=`${(a.x+1)*sw/2}px`;touchTarget.style.top=`${(1-b.y)*sh/2}px`;touchTarget.style.width=`${(b.x-a.x)*sw/2}px`;touchTarget.style.height=`${(b.y-a.y)*sh/2}px`;ropeGeo.attributes.position.needsUpdate=true;ropeGeo.computeVertexNormals();renderer.render(scene,camera);
   }
-  function loop(now){frame=0;if(disposed||!inView||document.hidden||!started)return;const dt=last?Math.min((now-last)/1000,.05):1/60;last=now;accumulator+=dt;if(!reduced.matches||drag){while(accumulator>=1/120){step(1/120);accumulator-=1/120;}}else{yaw=flip;accumulator=0;}if(autoFlip.update(now,{active:!reduced.matches,interacting:!!drag||hovering,settled:isSettled()}))flipCard('auto');draw();if(!reduced.matches||drag)frame=requestAnimationFrame(loop);}
+  function loop(now){frame=0;if(disposed||!inView||document.hidden||!started)return;const dt=last?Math.min((now-last)/1000,.05):1/60;last=now;motionTime+=dt;idleWeight+=((mobile.matches&&!reduced.matches&&!drag?1:0)-idleWeight)*(1-Math.exp(-dt*5));accumulator+=dt;if(!reduced.matches||drag){while(accumulator>=1/120){step(1/120);accumulator-=1/120;}}else{yaw=flip;accumulator=0;}if(autoFlip.update(now,{active:!reduced.matches,interacting:!!drag||hovering,settled:isSettled()}))flipCard('auto');try{draw();}catch(error){console.warn('LPH: renderer stopped.',error.message);abort();return;}if(!reduced.matches||drag)frame=requestAnimationFrame(loop);}
   function wake(){if(!frame&&started&&inView&&!document.hidden){last=0;frame=requestAnimationFrame(loop);}}
-  function resize(){const b=stage.getBoundingClientRect();renderer.setSize(b.width,b.height);camera.aspect=b.width/b.height;camera.position.z=Math.max(innerWidth>800?8.6:10.2,2.95/(2*Math.tan(T.MathUtils.degToRad(17.5))*camera.aspect));camera.updateProjectionMatrix();
+  function resize(){const b=stage.getBoundingClientRect();renderer.setSize(b.width,b.height);camera.aspect=b.width/b.height;camera.position.z=Math.max(innerWidth>800?8.6:7,2.95/(2*Math.tan(T.MathUtils.degToRad(17.5))*camera.aspect));camera.updateProjectionMatrix();
     const nextY=Math.tan(T.MathUtils.degToRad(17.5))*camera.position.z+.18;
-    const oldAnchor=anchor.y,oldLink=link;anchor.y=nextY;link=Math.max(.15,(nextY-1.76)/8);
+    const oldAnchor=anchor.y,oldLink=link;anchor.y=nextY;link=Math.max(innerWidth>800?.15:.045,(nextY-1.76)/8);
     for(let i=0;i<points.length;i++){const shift=nextY-oldAnchor-Math.min(i,8)*(link-oldLink);points[i].p.y+=shift;points[i].old.y+=shift;}
     draw();wake();}
+  // Prepare existing shaders while the loader can keep painting; no scene/animation changes.
+  compiling = true;
+  try { await renderer.compileAsync(scene,camera); }
+  finally { compiling = false; if(disposeAfterCompile)cleanup(); }
+  if(disposed)return;
   resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);
-  observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;if(!inView){cancelAnimationFrame(frame);frame=0;autoFlip.pause();hovering=false;}else wake();});observer.observe(stage);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;autoFlip.pause();hovering=false;}else wake();},{signal:handlers.signal});
-  reduced.addEventListener('change',()=>{autoFlip.reset();wake();},{signal:handlers.signal});
+  observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;if(!inView){cancelAnimationFrame(frame);frame=0;autoFlip.pause();hovering=false;if(drag)release({pointerId:drag.id,type:'pointercancel'});}else wake();});observer.observe(stage);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;autoFlip.pause();hovering=false;if(drag)release({pointerId:drag.id,type:'pointercancel'});}else wake();},{signal:handlers.signal});
+  reduced.addEventListener('change',()=>{autoFlip.reset();if(reduced.matches){idleWeight=0;resetPose();}wake();},{signal:handlers.signal});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();abort();},{signal:handlers.signal});
   window.addEventListener('pagehide',e=>{if(!e.persisted){disposed=true;cleanup();}},{signal:handlers.signal});
-  function start(){if(started)return;started=true;autoFlip.reset();if(!reduced.matches){for(let i=1;i<points.length;i++){points[i].p.y+=1.1;points[i].old.copy(points[i].p);}points[8].old.x-=.007;points[9].old.x-=.010;}wake();}
+  function start(){if(started)return;started=true;autoFlip.reset();if(!reduced.matches){for(let i=1;i<points.length;i++){points[i].p.y+=mobile.matches?.7*(i/9):1.1;if(mobile.matches)points[i].p.x+=.08*(i/9)**2;points[i].old.copy(points[i].p);}points[8].old.x-=.007;points[9].old.x-=.010;}wake();}
   window.addEventListener('lph:hero-ready',start,{once:true,signal:handlers.signal});
-  stage.prepend(canvas); fallback.hidden=true;resize();draw();window.LPHHero?.progress(95);window.LPHHero?.finish();if(window.LPHHero?.ended)start();
+  stage.prepend(canvas); resize();draw();if(renderer.getContext().isContextLost()||!renderer.info.render.calls)throw new Error('Card first render failed');fallback.hidden=true;stage.dataset.renderer='webgl';window.LPHHero?.progress(95);window.LPHHero?.finish();if(window.LPHHero?.ended)start();
 }
 init().catch(error=>{console.warn('LPH: using static identity card.',error.message);abort();});
 

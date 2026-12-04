@@ -1,10 +1,4 @@
 (() => {
-  const nav = document.querySelector('.nav');
-  const menu = document.querySelector('.menu-toggle');
-  if (menu && nav) menu.addEventListener('click', () => { const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); });
-  const onScroll = () => nav?.classList.toggle('scrolled', window.scrollY > 24);
-  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-
   const work = document.querySelector('#work');
   if (work) Promise.all([import('./data.js'),import('./project-markup.js')]).then(([{projects},{featuredWork}])=>{work.innerHTML=featuredWork(projects);});
 

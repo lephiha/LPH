@@ -1,0 +1,65 @@
+INTERACTIVE HERO BACKGROUND
+Kiểm thử: 04/12/2026, http://127.0.0.1:5500/LPH/.
+
+NỀN HERO
+- Giữ nền kem và bố cục gốc; thêm gradient cam nhạt/rêu nhạt blur lớn.
+- Hai chu kỳ gradient 22 và 24 giây, chỉ animate transform.
+- Glow tĩnh nhẹ phía sau vùng thẻ, không thay ánh sáng/material của thẻ 3D.
+- Dot grid 36px rất mờ. Spotlight 420px dùng radial mask, chỉ vẽ chấm sáng hơn.
+  Counter-scroll background-position để các chấm vẫn khớp lưới cố định.
+- RAF nội suy vị trí/opacity; fade về mặc định khi rời Hero; dừng RAF khi đã ổn định.
+- Không đổi cursor, không can thiệp pointer event hoặc drag/flip của thẻ.
+- 22 hạt trên desktop, 10 trên mobile, gồm dot và sao nhỏ; drift ngắn theo hai
+  hướng và twinkle thưa, không dùng chuyển động rơi dày như tuyết.
+- Phân bố ưu tiên khoảng trống, giảm xác suất rơi vào bounding box nội dung.
+- Grain SVG nội tuyến 160px lặp lại, opacity .03, không tải ảnh texture bên ngoài.
+
+HIỆU NĂNG VÀ ACCESSIBILITY
+- Không thêm thư viện hoặc WebGL. Mọi lớp nền pointer-events:none, aria-hidden.
+- Stylesheet riêng chỉ trên Home, tải media=print rồi chuyển all khi load xong,
+  tránh chặn render ban đầu. Không thay pipeline loader hay thêm tài nguyên
+  thiết yếu mà loader phải chờ.
+- Chỉ tạo các lớp trang trí khi đã nhận lph:hero-ready.
+- Spotlight dùng vùng vẽ nhỏ thay vì repaint mask toàn Hero; RAF dừng khi idle.
+- IntersectionObserver/visibilitychange pause CSS animation và hủy RAF khi
+  Hero ra ngoài viewport/tab bị ẩn. Có cleanup và xử lý quay lại bfcache.
+- Touch/coarse pointer không bật spotlight. Reduced motion tắt chuyển động,
+  giữ nền tĩnh và các chấm/sao mờ.
+
+KIỂM THỬ
+PASS: so sánh baseline tắt background JS với bản mới sau entrance animation:
+      Hero, layout, copy, H1, kicker, mô tả, CTA, stage và navbar có bounding
+      rectangles giống nhau, không đổi vị trí/kích thước.
+PASS: desktop có 22 hạt; mobile 390px có 10 hạt và không tràn ngang.
+PASS: spotlight nội suy mượt, fade-out về 0, RAF ngừng khi pointer đứng yên.
+PASS: animation pause khi Hero ra viewport hoặc document.hidden; resume đúng.
+PASS: reduced-motion thực tế có animation-name:none, không có spotlight.
+PASS: các lớp nền không nhận pointer event; thẻ vẫn flip bằng Enter trên mobile.
+PASS: không có stylesheet/DOM background mới trên Projects/Photography/Album.
+PASS: không có lỗi JavaScript trong các flow đã kiểm thử.
+PASS: unit test loader vẫn tăng đơn điệu, đồng bộ bar và không báo 100 giả.
+PASS: unit test auto-flip vẫn chu kỳ 10 giây, reset khi tương tác và pause ẩn tab.
+
+LayoutShift observer có ghi nhận các shift hiện có từ fallback identity-card/
+font/nội dung khi tải trang; không tuyên bố CLS toàn trang bằng 0. Các lớp nền
+đều absolute, không nằm trong flow, và geometry nội dung được đối chiếu giữ nguyên.
+LCP observer trên Chrome desktop chỉ ghi nhận load-value rồi hero-title;
+không có lớp nền mới làm LCP candidate. Đây là kiểm thử local, không phải
+cam kết điểm Core Web Vitals production trên mọi thiết bị/mạng.
+
+PHẠM VI
+Sửa index.html: thêm đúng một link stylesheet nền không chặn render.
+Sửa assets/js/hero-ambient.js: nâng cấp hệ thống ambient/particles cũ.
+Thêm assets/css/hero-background.css.
+Thêm docs/hero-background.txt.
+
+Giữ nguyên hash hero-loader.js, hero-lanyard.js, hero-lanyard.css,
+hero-auto-flip.js, hero-config.js; không sửa mặt thẻ, QR hay physics.
+Projects, About, Contact, navbar, modal, SEO, CNAME và Drive không sửa.
+
+Bằng chứng ngoài repository tại D:/LPH/.qa:
+hero-bg-browser-result.json, hero-bg-browser.cjs, hero-bg-lcp.cjs,
+hero-background-desktop.png, hero-background-spotlight.png,
+hero-background-mobile.png.
+
+Chưa commit, push hoặc deploy.

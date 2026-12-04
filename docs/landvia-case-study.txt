@@ -1,0 +1,119 @@
+LANDVIA — PROJECT CASE STUDY
+Hoàn thành local: 04/12/2026, port 5500.
+
+KẾT QUẢ
+LANDVIA xuất hiện đầu tiên trên Home/Work và projects.html.
+Giữ cả 4 dự án cũ: hiện có 5 card trên cả hai trang.
+Dùng chung assets/js/data.js, project-markup.js và project-modal.js.
+Không tạo modal hoặc trang riêng, không thêm URL vào sitemap.
+
+NỘI DUNG
+ID/slug: landvia.
+Title: LANDVIA — Nền tảng bất động sản.
+Category: Software / PropTech.
+Subtitle: Real Estate Technology Platform.
+Role: Founder, CTO & Fullstack Developer.
+Timeline: 11/2026 — Hiện tại.
+Status: Production / Ongoing Development.
+
+Card hiển thị đúng mô tả ngắn Product Owner cung cấp và 3 tag:
+Vue.js, Golang, Kubernetes.
+Modal có overview, bài toán/giải pháp, 5 chức năng trọng tâm, vai trò/đóng góp,
+Technology Stack, System Architecture, kết quả/trạng thái và CTA.
+Các chức năng được mô tả là phạm vi nghiệp vụ/định hướng, không tự khẳng định
+tất cả module đã hoàn thiện hoặc đang chạy production.
+Không tạo số liệu, kết quả hoặc thông tin công nghệ ngoài yêu cầu.
+
+Kiến trúc HTML/CSS:
+LANDVIA Website → Vue.js Frontend → Golang Backend → Business Modules.
+Modules: Tài sản, Khách thuê, Chủ sở hữu.
+Infrastructure: Docker, K3s, GitHub Actions, GHCR.
+Không có IP, database, credentials hoặc API nội bộ.
+
+CTA: Truy cập LANDVIA ↗
+https://landvia.vn/ — target=_blank, rel=noopener noreferrer.
+Click card vẫn mở modal trước; không tự mở website.
+Không có nút GitHub/repository LANDVIA khi chưa được cung cấp public repo.
+GitHub trong Technology Stack chỉ là công cụ source control theo brief.
+
+ẢNH
+Product Owner chỉ định 2 ảnh có sẵn trong assets/images/landvia:
+  landvia.png: 1787×901, 1,391,462 bytes.
+  map.png:     1810×891, 2,257,717 bytes.
+
+Bản dùng trên website, xuất WebP quality 0.92 từ chính các screenshot trên:
+  home.webp: 1787×901, 137,716 bytes, giảm khoảng 90%.
+  map.webp:  1810×891, 478,294 bytes, giảm khoảng 79%.
+Không resize/cắt/sinh lại nội dung screenshot, không dùng ảnh stock.
+Ảnh PNG gốc do Product Owner thêm được giữ nguyên.
+Cover là home.webp; gallery gồm home.webp và map.webp, có alt mô tả và public:true.
+Modal dùng contain để giữ tỷ lệ; hỗ trợ prev/next/dots/phím/vuốt với 2 ảnh thật.
+Một ảnh vẫn tự ẩn điều khiển; giữ cơ chế cũ và kiểm thử bằng các dự án trước.
+
+MỞ RỘNG DATA DÙNG CHUNG
+cardTechnologies: string[] tùy chọn, fallback technologies cho các dự án cũ.
+subtitle: string tùy chọn.
+features/technologyStack: nhận string[] hoặc [{title,description}].
+featuresNote: ghi chú nghiệp vụ tùy chọn, hiển thị sau danh sách features.
+sectionTitles: map nhãn tùy chọn cho overview/objectives/features/
+               responsibilities/architecture/achievements.
+architecture: tiếp tục nhận string/string[] như cũ; có thể nhận object:
+  {layers:string[], modules:string[], infrastructure:string[]}
+links[].cardLabel: nhãn ngắn tùy chọn trên card, fallback label.
+LANDVIA dùng cardLabel=landvia.vn, label=Truy cập LANDVIA.
+
+Home hiển thị toàn bộ project có featured:true theo order thay vì cắt còn 4;
+việc này giữ được 4 card cũ khi thêm LANDVIA ở order:0.
+Khi sửa dữ liệu, chạy từ repository:
+  node scripts/build-static-content.mjs
+Card tĩnh và runtime luôn cùng nguồn, không sửa HTML card thủ công.
+
+KIỂM THỬ
+PASS: LANDVIA đứng đầu, 5 dự án trên cả Home và Projects.
+PASS: title/shortDescription có trong HTML gốc, không phụ thuộc JS để crawl.
+PASS: card 3 tags; modal đầy đủ stack và nội dung được cung cấp.
+PASS: screenshot WebP tải/giải mã được ở đúng kích thước gốc; gallery 1/2 và 2/2.
+PASS: CTA đúng URL/target/rel, không có nút GitHub LANDVIA.
+PASS: 4 modal cũ vẫn chỉ hiện nội dung đã có, ảnh tải được và đóng/mở bình thường.
+PASS: responsive 1440/900/390/320, không tràn ngang kể cả vùng scroll của modal.
+PASS: sơ đồ chuyển sang cột trên mobile; nút đóng luôn hiển thị.
+PASS: native touch swipe, previous/next, keyboard và pagination.
+PASS: reduced motion, optional fields và giới hạn public gallery/link từ test cũ.
+PASS: SEO metadata, JSON-LD, canonical, robots/sitemap, favicon và H1 hierarchy.
+PASS: hồi quy service Drive: 10 album, quyền, cache, MIME, cover logic.
+PASS: build HTML chạy lại không làm thay đổi output; không có lỗi JS trong flow đã test.
+
+BẢO VỆ PHẠM VI
+CNAME, canonical, metadata, robots.txt, sitemap.xml và Search Console giữ nguyên.
+photography.html, album.html, toàn bộ cấu hình/service/gallery/lightbox Drive,
+navbar, Hero và About không sửa trong lượt này.
+Không thêm dependency hoặc animation library.
+
+FILE THAY ĐỔI
+Sửa:
+  assets/js/data.js
+  assets/js/project-markup.js
+  assets/js/project-modal.js
+  assets/css/project-modal.css
+  index.html (HTML card được build lại)
+  projects.html (HTML card được build lại)
+  docs/projects-navigation-modal.txt (ghi chú mở rộng schema)
+Thêm bởi agent:
+  assets/images/landvia/home.webp
+  assets/images/landvia/map.webp
+  docs/landvia-case-study.txt
+Ảnh gốc được Product Owner cung cấp trong lượt này, giữ nguyên:
+  assets/images/landvia/landvia.png
+  assets/images/landvia/map.png
+
+BẰNG CHỨNG LOCAL — D:/LPH/.qa, ngoài repository
+landvia-browser-result.json
+landvia-image-optimization.json
+landvia-check.mjs
+landvia-final-browser.cjs
+landvia-card-desktop.png
+landvia-modal-desktop.png
+landvia-modal-mobile.png
+landvia-architecture-mobile.png
+
+Chưa commit, push hoặc deploy.

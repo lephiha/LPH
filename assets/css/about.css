@@ -55,3 +55,5 @@
 @media(prefers-reduced-motion:reduce){#about .about-mask-layer,#about .about-portrait-reveal.is-revealing .about-mask-layer{transition:none}}
 
 #about .about-mask-head{position:absolute;inset:0;pointer-events:none}
+#about .about-portrait-reveal{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#about .about-portrait-reveal img{pointer-events:none;user-select:none;-webkit-user-drag:none}

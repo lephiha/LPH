@@ -36,10 +36,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#fffdf8">
+  <link rel="stylesheet" href="assets/css/navigation.css">
 </head>
 <body class="archive-page home-v2" data-page="index">
   <div class="grain" aria-hidden="true"></div>
-  <header class="nav"><button class="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="archive-navigation"><span></span><span></span></button><nav id="archive-navigation" aria-label="Điều hướng chính"><i class="nav-indicator" aria-hidden="true"></i><a href="index.html#top">Home</a><a href="index.html#about">About</a><a href="index.html#work">Work</a><a class="active" aria-current="page" href="photography.html">Photography</a><a href="https://lephiha.github.io/Web_CV_LePhiHa/" target="_blank" rel="noopener noreferrer">CV ↗</a><a href="index.html#contact">Contact</a></nav></header>
+  <header class="nav site-nav" data-nav-page="photography"><button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="site-navigation"><span></span><span></span></button><nav id="site-navigation" aria-label="Điều hướng chính"><i class="nav-indicator" aria-hidden="true"></i><a data-nav-key="home" href="index.html#top">Home</a><a data-nav-key="about" href="index.html#about">About</a><a data-nav-key="work" href="index.html#work">Work</a><a data-nav-key="photography" href="photography.html" class="active" aria-current="page">Photography</a><a data-nav-key="cv" href="https://lephiha.github.io/Web_CV_LePhiHa/" class="external" target="_blank" rel="noopener noreferrer" title="Open CV">CV ↗</a><a data-nav-key="contact" href="index.html#contact">Contact</a></nav></header>
   <main class="archive-main" id="main-content">
     <header class="archive-intro">
       <p class="archive-eyebrow">PHOTOGRAPHY / PERSONAL ARCHIVE</p>
@@ -53,5 +54,5 @@
   </main>
   <footer class="archive-footer"><a href="index.html#top">Lê Phi Hà</a><span>Photography / Personal Archive</span><span>© 2026</span></footer>
   <script src="assets/js/photography/navigation.js"></script><script type="module" src="assets/js/photography/page.js"></script>
-</body>
+<script src="assets/js/floating-nav.js"></script></body>
 </html>

@@ -11,7 +11,8 @@ async function setup(frame) {
   variant.decoding = 'async';
   base.loading = 'eager'; base.draggable = false;
   variant.src = SPIDER_PORTRAIT_SRC;
-  try { await Promise.all([base.decode(), variant.decode()]); } catch { return; }
+  async function decoded(image){try{await image.decode();}catch(error){if(!image.complete||!image.naturalWidth)throw error;}}
+  try { await Promise.all([decoded(base), decoded(variant)]); } catch { frame.dataset.maskState='unavailable';return; }
   if (base.naturalWidth !== variant.naturalWidth || base.naturalHeight !== variant.naturalHeight) return;
   // Prepare one registered bitmap. Only the head is taken from the generated
   // variant; the body is copied from the base. No work is done per animation frame.
@@ -22,7 +23,8 @@ async function setup(frame) {
   headRegion.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x*surface.width,y*surface.height));ctx.closePath();ctx.clip();
   ctx.translate(508,215);ctx.scale(1.15,1.15);ctx.translate(-500,-215);ctx.drawImage(variant,0,0);ctx.restore();
   const mask=new Image();mask.alt='';mask.draggable=false;mask.decoding='async';
-  try { mask.src=surface.toDataURL('image/png');await mask.decode(); } catch { return; }
+  let bitmapURL;
+  try { const blob=await new Promise(resolve=>surface.toBlob(resolve,'image/png'));if(!blob)return;bitmapURL=URL.createObjectURL(blob);mask.src=bitmapURL;await decoded(mask); } catch { if(bitmapURL)URL.revokeObjectURL(bitmapURL);return; }
   const head=document.createElement('div');head.className='about-mask-head';head.append(mask);
   layer.append(head); layer.hidden = false;
   frame.dataset.maskState = 'ready';
@@ -71,9 +73,9 @@ async function setup(frame) {
     frame.setAttribute('aria-pressed',String(next));
     wake();
   }
-  frame.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){position(e);setActive(true);}},{signal:controls.signal});
+  frame.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!toggled){position(e);setActive(true);}},{signal:controls.signal});
   frame.addEventListener('pointermove',e=>{
-    if(e.pointerType==='mouse'){position(e);if(!active)setActive(true);}
+    if(e.pointerType==='mouse'&&!toggled){position(e);if(!active)setActive(true);}
     else if(touch&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>10)touch.moved=true;
   },{passive:true,signal:controls.signal});
   frame.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!toggled)setActive(false);},{signal:controls.signal});
@@ -89,7 +91,8 @@ async function setup(frame) {
     if(e.key==='Enter'||e.key===' '){e.preventDefault();toggled=!toggled;tx=frame.clientWidth/2;ty=frame.clientHeight*.2;setActive(toggled,true);}
     if(e.key==='Escape'){toggled=false;setActive(false);}
   },{signal:controls.signal});
-  frame.addEventListener('blur',()=>{toggled=false;setActive(false);},{signal:controls.signal});
+  // A touch toggle remains selected when browser focus changes.
+  frame.addEventListener('click',e=>{if(e.detail===0)return;if(e.pointerType==='mouse'){position(e);toggled=!toggled;setActive(toggled,true);}},{signal:controls.signal});
   function reset() {
     cancelAnimationFrame(raf);raf=0;last=0;active=false;toggled=false;touch=null;radius=0;targetRadius=0;exitAt=null;
     frame.classList.remove('is-revealing');frame.setAttribute('aria-pressed','false');write();
@@ -107,7 +110,7 @@ async function setup(frame) {
     head.style.clipPath=`polygon(${points.map(([x,y])=>`${ox+x*width}px ${oy+y*height}px`).join(',')})`;
   }
   const resize=new ResizeObserver(()=>{fitHead();tx=frame.clientWidth/2;ty=frame.clientHeight*.2;if(active)setActive(true,toggled);wake();});resize.observe(frame);fitHead();
-  window.addEventListener('pagehide',e=>{if(!e.persisted){reset();controls.abort();observer.disconnect();resize.disconnect();}},{once:true});
+  window.addEventListener('pagehide',e=>{if(!e.persisted){reset();controls.abort();observer.disconnect();resize.disconnect();URL.revokeObjectURL(bitmapURL);}},{once:true});
   write();
 }
 

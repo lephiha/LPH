@@ -1,0 +1,31 @@
+FEATURED PROJECT SELECTION
+
+Home hiển thị tối đa 4 dự án có featured:true, xếp theo featuredOrder tăng dần:
+1. landvia
+2. accounting-management
+3. travel-quotation-crm
+4. business-event
+
+quynh-trang-website có featured:false và vẫn giữ nguyên toàn bộ dữ liệu/modal
+trên projects.html. Projects hiển thị tất cả dự án theo order, không giới hạn.
+featuredOrder chỉ điều khiển thứ tự Home, độc lập với order của danh sách đầy đủ.
+Dự án không khai báo featured được coi là false; chỉ boolean true được chọn.
+Khi thêm dự án mới, đặt featured:false và featuredOrder:null theo mặc định.
+Muốn đưa lên Home: chủ động đặt featured:true, featuredOrder là số; Home vẫn
+chỉ lấy tối đa 4. Không dùng CSS để ẩn card hoặc xóa dữ liệu dự án.
+
+Nguồn dữ liệu: assets/js/data.js.
+Renderer chọn Home: featuredProjects() trong assets/js/project-markup.js.
+Sau khi thay đổi dữ liệu, chạy:
+  node scripts/build-static-content.mjs
+HTML tĩnh và runtime dùng cùng renderer, giữ nội dung crawl được.
+
+Nút Xem tất cả dự án nằm dưới grid, căn giữa, dùng pill/hover màu hiện hành
+và chuyển tới projects.html. Mũi tên có transition nhẹ, hỗ trợ reduced motion.
+Card, modal, navbar, layout responsive và metadata SEO không thay đổi.
+Không sửa Photography, Album, About, Contact hoặc cấu hình Drive/CNAME.
+
+Kiểm thử local port 5500: Home đúng 4 dự án, desktop 2×2, mobile 1 cột,
+Projects đủ 5 dự án hiện tại, CTA điều hướng đúng, các modal vẫn hoạt động.
+Test dữ liệu bổ sung kiểm tra dự án mới mặc định không lên Home và Projects
+không giới hạn số lượng. Chưa commit, push hoặc deploy.

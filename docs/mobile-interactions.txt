@@ -1,0 +1,32 @@
+Mobile interaction verification — 2026-12-04
+
+Changes:
+- assets/js/hero-lanyard.js: mobile entrance, gentle idle sway with connected
+  strap, touch drag tilt, pointer capture on the touched element, stage-level
+  release/cancel handlers, reduced-motion reset, capped mobile pixel ratio.
+- assets/css/hero-lanyard.css: projected card hit area enabled for touch and
+  hybrid inputs; touch-action is declared before pointerdown.
+- assets/js/about-mask.js: preserve touch toggle across focus changes, handle
+  successful image loads when decode rejects, prepare registered head bitmap
+  asynchronously with toBlob, release its URL on page exit.
+- assets/css/about.css: portrait frame receives interaction; bitmap layers
+  do not intercept touch, drag images or show tap highlight.
+
+Verified with Chrome/Playwright at http://127.0.0.1:5500/LPH/:
+- 390px mobile and 768px tablet with touch emulation; 1440px desktop.
+- Card tap twice, diagonal native touch drag, release without unintended flip.
+- Idle movement; reduced-motion stationary idle with functional tap/drag.
+- About touch toggle twice, fade completion and toggle preserved after blur.
+- Desktop keyboard flip, mouse drag and About keyboard toggle.
+- Mobile menu open/close followed by card tap; automatic timed flip.
+- Touch scrolling outside card; scrolling over portrait does not toggle mask.
+- No horizontal overflow or page JavaScript errors in these contexts.
+
+Automation: D:/LPH/.qa/mobile-check.cjs and mobile-extra.cjs.
+Screenshots: D:/LPH/.qa/mobile-{mobile,tablet,desktop,reduced}.png.
+Only the four production interaction files above differ from the task-start
+snapshot, plus this report. Loader/background, bitmap assets including Zalo QR,
+page HTML, SEO, navigation, project modal, Drive configuration and CNAME unchanged.
+Existing static fallback remains available when WebGL cannot initialize.
+Physical iOS/Android devices were not available; Safari/device-specific behavior
+has not been verified. No commit, push or deployment performed.

@@ -1,0 +1,164 @@
+UNIFIED NAVIGATION & PROJECT DETAIL MODAL
+UPDATE LANDVIA: đã có 5 dự án. Xem docs/landvia-case-study.txt để biết các
+field subtitle/cardTechnologies/technologyStack/sectionTitles và kiến trúc
+object mới. Nội dung kiểm thử 4 dự án bên dưới ghi nhận lượt triển khai ban đầu.
+Kiểm thử: 04/12/2026 — http://127.0.0.1:5500/LPH/
+
+1. NAVIGATION DÙNG CHUNG
+
+Trang chủ là mẫu thiết kế. Các rule navbar được chuyển nguyên từ
+hero-lanyard.css sang assets/css/navigation.css, giữ font, padding, màu,
+border, shadow, pill, indicator, breakpoint mobile và reduced motion.
+
+assets/js/navigation-markup.js là component HTML dùng lúc build; mỗi trang
+vẫn có 6 liên kết thật trong HTML, không phụ thuộc JS mới có navigation.
+assets/js/floating-nav.js dùng chung cho cả 4 trang, sở hữu menu mobile,
+active state, indicator, scroll, resize, đóng menu ngoài/ESC và bfcache.
+
+Menu: HOME, ABOUT, WORK, PHOTOGRAPHY, CV, CONTACT.
+Home theo dõi section Home/About/Work/Contact khi cuộn.
+projects.html active WORK; photography.html và album.html active PHOTOGRAPHY.
+Các link section trên trang con về index.html#top/#about/#work/#contact.
+CV giữ nguyên URL đã có trên trang chủ và mở tab mới.
+Header/logo cũ trên Projects đã được thay bằng floating pill.
+Photography/navigation.js chỉ giữ transition mở album, không tạo navbar thứ hai.
+Đã bỏ controller menu trùng trong main.js để tránh toggle hai lần hoặc giành focus.
+
+2. MODAL
+
+Một component assets/js/project-modal.js dùng cho Home và Projects.
+Click vùng card, ảnh, tên, mũi tên hoặc các nút liên kết trên card đều mở
+chi tiết. Website/GitHub/Facebook chỉ mở khi chủ động chọn link trong modal.
+Không đổi URL, history, canonical hoặc tạo trang/URL dự án mới.
+
+Desktop: 1120px, căn giữa. Tablet/mobile: co theo viewport, gần fullscreen.
+Native dialog ở top layer, backdrop blur, cream/orange, fade/scale nhẹ.
+Header và nút X nằm ngoài vùng scroll nội dung nên luôn thao tác được.
+Đóng bằng X, ESC, hoặc pointer down/up bên ngoài dialog.
+Khóa cuộn nền, bù scrollbar, trả đúng scroll và focus sau khi đóng.
+Tab/Shift+Tab nằm trong dialog; focus mở đầu ở tiêu đề cho nội dung dài.
+prefers-reduced-motion tắt chuyển động và rút ngắn thời gian đóng.
+
+Gallery hỗ trợ prev/next, dots, counter, ArrowLeft/Right, Home/End và vuốt touch.
+Ảnh giữ tỷ lệ bằng object-fit:contain trong stage có kích thước ổn định.
+Có trạng thái lỗi và nút tải lại; không chèn ảnh placeholder.
+Chỉ tải gallery khi mở modal. Một ảnh thì ẩn các nút chuyển ảnh không cần thiết.
+Mỗi dự án hiện chỉ có 1 ảnh đã tồn tại; không tự thêm screenshot khác.
+Gallery nhiều ảnh và các trường optional được kiểm thử bằng dữ liệu fixture,
+không đưa dữ liệu fixture vào website.
+
+3. DỮ LIỆU DỰ ÁN — assets/js/data.js
+
+Giữ nguyên đúng 4 dự án, title, nội dung mô tả, ảnh, công nghệ và website đã có.
+Không tạo dự án, vai trò, thời gian, trạng thái, tính năng hoặc kết quả mới.
+overview hiện dùng chính mô tả gốc; không có đoạn chi tiết do agent tự viết.
+GitHub hiện là profile cá nhân, được ghi rõ "GitHub cá nhân", không giả làm
+repository của từng dự án. Facebook cũng giữ profile có sẵn.
+
+Trường bắt buộc cho card:
+  id                string, duy nhất, ổn định
+  slug              string duy nhất, hiện dùng cho ID card, dự phòng deep link
+  title             string
+  category          string
+  shortDescription  string
+  technologies      string[]
+  coverImage        đường dẫn ảnh đã được duyệt công khai
+  featured          boolean (chọn cho Home)
+  order             number (thứ tự)
+
+Trường tùy chọn cho modal:
+  overview          string; thiếu thì dùng shortDescription
+  objectives        string hoặc string[]
+  role              string
+  responsibilities  string hoặc string[]
+  features          string hoặc string[]
+  architecture      string hoặc string[]
+  timeline          string đã xác thực, không suy ra từ ngày file ảnh
+  status            string do Product Owner cung cấp
+  achievements      string hoặc string[]
+  gallery           [{src, alt, public:true}]
+  links             [{type, label, url, public:true}]
+
+Không có dữ liệu/chuỗi trống/mảng trống thì không tạo section hoặc placeholder.
+public:true phải được xác nhận rõ cho gallery và links; mục thiếu cờ hoặc false
+không xuất hiện trong modal. Link phải dùng HTTP/HTTPS và không chứa user/password.
+type link có thể là website/demo/repository/profile; renderer hiện giữ nhãn do
+Product Owner cung cấp, không suy diễn profile thành source code.
+
+Product Owner đã xác nhận ảnh Kế toán và CRM hiện có là dữ liệu demo được phép
+công khai. Chỉ dùng lại các ảnh đó; không mở rộng sang file ảnh nội bộ khác.
+Không có chức năng tự quét thư mục để công khai screenshot mới.
+
+4. THÊM/SỬA DỰ ÁN SAU NÀY
+
+1. Thêm dữ liệu thật vào projects trong assets/js/data.js, không điền trường
+   chưa được cung cấp. Kiểm tra nội dung và asset không chứa dữ liệu nhạy cảm.
+2. Gallery cần src/alt và public:true cho từng ảnh đã được duyệt.
+3. Link được công khai cần label/url/type và public:true.
+4. Từ thư mục repository, chạy bằng Node.js 22+:
+     node scripts/build-static-content.mjs
+5. Lệnh đồng bộ HTML card trên Home/Projects và navbar trên cả 4 trang.
+   Không thêm dependency, không gọi Drive, chạy lại không thay đổi output.
+6. Kiểm tra local port 5500. Card/modal cùng đọc một nguồn data.js.
+
+assets/js/project-markup.js là renderer card dùng chung cho JS và bước build.
+Tên, mô tả, công nghệ và ảnh dự án vẫn có sẵn trong HTML để crawl khi tắt JS.
+Không cần sửa danh sách card thủ công trong index.html/projects.html.
+
+5. KẾT QUẢ KIỂM THỬ
+
+PASS: navbar 4 trang có computed styles desktop giống nhau; đủ 6 menu.
+PASS: active theo page và theo section Home; indicator/mobile menu hoạt động.
+PASS: mobile menu đóng bằng ESC/click ngoài, không toggle hai lần.
+PASS: mobile About từ Album trở về đúng index.html#about.
+PASS: 4 modal thật trên cả Home và Projects; không navigation/popup khi mở card.
+PASS: click ảnh/tên/mũi tên/vùng card; focus trap/return; X/ESC/click ngoài.
+PASS: nhiều lần mở/đóng; scroll nội dung reset, scroll nền và chiều rộng card
+      được khôi phục, không làm thay đổi URL.
+PASS: desktop 1440, tablet 900, mobile 390; không tràn ngang; nút đóng luôn thấy.
+PASS: gallery multi-image (fixture): prev/next/dots/keyboard/wraparound/swipe.
+PASS: field optional chỉ hiện khi có dữ liệu; public:false và URL nguy hiểm bị ẩn.
+PASS: reduced motion.
+PASS: SEO metadata/JSON-LD/canonical, một H1 mỗi trang và HTML crawlable.
+PASS: hồi quy service Drive, cache, MIME, cover và player audio/video.
+PASS: Drive thật tại 5500: đủ 10 album; mở album, lightbox ảnh, zoom, mũi tên,
+      ESC và trả focus về photo tile đúng, không bị navbar giành focus.
+PASS: không có lỗi JS trong các flow browser đã kiểm tra.
+PASS: build HTML/navbar chạy lại không phát sinh thay đổi.
+
+6. PHẠM VI GIỮ NGUYÊN
+
+CNAME trong snapshot đầu lượt này có nội dung phiha.landvia.vn và giữ nguyên hash.
+robots.txt, sitemap.xml, canonical và Search Console không sửa.
+Không sửa API Key/Folder ID/config/service Drive, page.js của Photography,
+album gallery/lightbox/zoom/media, CSS Photography hoặc dữ liệu Drive.
+Hero/About giữ nguyên HTML và logic; chỉ tách CSS nav khỏi hero-lanyard.css.
+Không thêm package hoặc thư viện animation.
+
+7. DANH SÁCH FILE
+
+Sửa:
+  index.html
+  projects.html
+  photography.html
+  album.html
+  assets/css/hero-lanyard.css (tách các rule nav, giữ các rule hero)
+  assets/js/data.js
+  assets/js/floating-nav.js
+  assets/js/main.js (bỏ controller nav trùng)
+  assets/js/project-markup.js
+  assets/js/photography/navigation.js (chỉ giữ album transition)
+  scripts/build-static-content.mjs
+
+Thêm:
+  assets/css/navigation.css
+  assets/css/project-modal.css
+  assets/js/navigation-markup.js
+  assets/js/project-modal.js
+  docs/projects-navigation-modal.txt
+
+Bằng chứng ngoài repository: D:/LPH/.qa/nav-modal-browser-result.json,
+project-gallery-fixture.cjs, nav-drive-live-result.json;
+ảnh project-modal-1440.png, project-modal-900.png, project-modal-390.png.
+
+Chưa commit, push hoặc deploy. Các thay đổi có sẵn từ lượt trước được giữ lại.

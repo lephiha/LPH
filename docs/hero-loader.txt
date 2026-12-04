@@ -1,0 +1,50 @@
+HOME LOADER — SMOOTH COUNT-UP
+Kiểm thử local: 04/12/2026, http://127.0.0.1:5500/LPH/.
+
+Thay đổi:
+- hero-loader.js tách actualProgress và displayedProgress.
+- Checkpoint tài nguyên chỉ cập nhật target, không ghi số hoặc thanh progress.
+- requestAnimationFrame nội suy có giới hạn tốc độ, tăng nhanh lúc đầu và chậm
+  dần khi tới target. Không thêm min-duration, sleep hoặc thời gian giữ 100%.
+- Trong lúc chờ, progress là ước lượng tăng dần, giới hạn dưới 100.
+- Chỉ finish() sau lần render hero đầu thành công mới cho phép đếm lên 100.
+- Số nguyên và width của bar được paint trong cùng frame từ displayedProgress.
+- Thêm font-variant-numeric:tabular-nums; không đổi màu/font/kích thước/layout.
+- Giữ nguyên fade 350ms, lph:hero-ready và các lệnh animation hero đã có.
+
+Khởi tạo hero:
+- Portrait/QR phải decode thành công; lỗi chuyển thẻ tĩnh, không ép 100.
+- Dùng compileAsync đã có trong Three.js để chuẩn bị shader trước render đầu,
+  giúp loader tiếp tục paint trong lúc shader chuẩn bị. Không đổi scene,
+  geometry, texture design, physics, auto-flip hoặc animation start().
+- Nếu hủy khi đang compile, chờ shader poll kết thúc trước khi dispose GPU;
+  ngừng handler/DOM ngay để tránh renderer tiếp tục tương tác.
+- Watchdog 10 giây chuyển sang fallback kể cả khi hero module chưa chạy.
+  Không hiển thị 100 giả trong timeout/lỗi. Module đến muộn không khởi tạo lại.
+- Loader không chờ window.load, ảnh project/album/gallery hoặc Drive API.
+
+Kết quả Chrome headless với SwiftShader, port 5500:
+- Hard refresh, cache disabled: khoảng 2756ms; hero sẵn sàng khoảng 1800ms.
+- Warm cache: khoảng 1534ms; hero sẵn sàng khoảng 567ms.
+- Network throttle 150ms / 1.2MBps: timeout fallback khoảng 10035ms, không 100.
+- Avatar chậm thêm 2400ms: chờ đúng tài nguyên, rồi hoàn tất khoảng 5315ms.
+- Ảnh project treo: hero vẫn hoàn tất, không chờ các ảnh đó.
+- Three request treo: fallback khoảng 10013ms, không báo 100.
+- Avatar lỗi: fallback, không báo 100.
+- Dependency hero trễ hơn watchdog: không render muộn, không phát ready hai lần.
+- Reduced motion/mobile: hoàn tất, không tràn ngang, flip bằng Enter vẫn hoạt động.
+
+Unit test RAF 60fps: tài nguyên sẵn ngay hoàn tất khoảng 1 giây; ready tại 500ms
+hoàn tất khoảng 1233ms. Tăng đơn điệu, bar/số đồng bộ, bước số tối đa 3 mỗi frame.
+Trình duyệt headless có frame thưa hơn: bước số tối đa đo được 7; không còn
+bước 35→100. Thời gian thực tế phụ thuộc mạng/GPU và không bị ép hoàn tất sớm.
+
+File sửa:
+  assets/js/hero-loader.js
+  assets/js/hero-lanyard.js (chỉ readiness/preload/fallback/cleanup)
+  assets/css/hero-lanyard.css (chỉ tabular-nums)
+Không sửa HTML, Home/About layout, project, navbar, SEO, CNAME hoặc Drive.
+
+Bằng chứng ngoài repository: D:/LPH/.qa/loader-browser-result.json,
+loader-unit.cjs, loader-browser.cjs, loader-late-reduced.cjs.
+Chưa commit, push hoặc deploy.

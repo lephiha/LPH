@@ -1,0 +1,79 @@
+LPH Portfolio — Mobile regression fix — 2026-12-04
+
+Investigation and confirmed causes
+---------------------------------
+Inspected Three.js startup, texture decoding, camera/aspect, stage/canvas bounds,
+physics/RAF, CSS layering and fallback handoff. Compared with the preceding
+mobile implementation (pointer capture, idle sway, entrance and DPR changes).
+
+Chrome touch reproduction at 320x568 did render the card, without runtime errors.
+However, the stage began at y=443px, occupied a fixed 600px, and the card itself
+started around y=566px. The first viewport therefore showed essentially only the
+strap. This is a confirmed layout problem, not evidence of a failed GPU render.
+The former QA did not sufficiently inspect these short viewports visually.
+
+The startup sequence also hid the fallback BEFORE resize()/draw(). That handoff
+was unsafe if rendering failed. A later exception inside RAF was not handled.
+The former fallback was static and did not provide the required interactions.
+No physical-device failure was available to establish a particular GPU/browser
+error; DPR or pointer capture is not claimed to be the cause of a blank renderer.
+
+Fix
+---
+- Mobile copy spacing reduced; stage uses clamp(400px,58svh,510px) instead of
+  600/650px. Mobile camera minimum distance 7, desktop remains 8.6.
+- Mobile minimum strap segment adjusted with the closer camera so the card's
+  bottom remains inside the stage. Desktop camera and constraints unchanged.
+- Resize/render before hiding fallback, require live context and draw calls.
+- RAF render exceptions and WebGL context loss activate interactive fallback.
+- HTML/CSS fallback retains original portrait and original Zalo QR source, with
+  separate faces, entrance, idle, touch drag, spring return, tap/keyboard flip,
+  visible-idle auto flip, visibility pause and reduced-motion support.
+- Shared mobile navbar displays six links directly, at 96% viewport width and
+  44px link height. ALBUM mobile / PHOTOGRAPHY desktop; indicator alignment fixed.
+- Existing About touch reveal was rechecked; no further About edits needed.
+
+Files changed in this fix
+-------------------------
+assets/css/hero-lanyard.css
+assets/css/navigation.css
+assets/js/hero-lanyard.js
+assets/js/floating-nav.js
+assets/js/hero-fallback.js (new)
+docs/mobile-regression-report.txt (this report)
+
+QA — http://127.0.0.1:5500/LPH/
+--------------------------------
+Chrome responsive/touch emulation:
+320x568, 375x667, 390x844, 393x852, 414x896, 430x932, 482x642:
+PASS: actual front and QR screenshots, whole card inside stage, native touch
+drag, tap front/back, Spider-Man toggle on/off, all navbar links visible with
+44px targets, no horizontal overflow, no JavaScript runtime errors.
+Short viewports require normal vertical scrolling to see all Hero content.
+
+PASS: WebGL initialization deliberately disabled; interactive fallback shown,
+native touch drag/tap, QR screenshot and automatic flip.
+PASS: WebGL context deliberately lost after startup; same fallback checks.
+PASS: desktop 1440x900 then resize to 393x852, tap and regular auto flip.
+PASS: navbar active state on projects.html, photography.html, album.html.
+PASS: desktop About mouse hover/leave, reduced-motion stationary idle and touch
+toggles, native vertical scrolling outside the card.
+PASS: existing loader unit tests; loader source unchanged.
+
+Screenshots were opened and visually inspected (front, back QR, Spider-Man,
+fallback QR and desktop). Pixel checks additionally confirm orange card footer
+and dark image/text content in all seven screenshots, not merely canvas presence.
+Automation results: D:/LPH/.qa/regression-results.json.
+Scripts: regression-qa.cjs, regression-extra.cjs, regression-visual.py in .qa.
+Screenshots: .qa/reg-{width}-{hero,front,qr,spider}.png;
+.qa/reg-fallback-{init,context}-qr.png; .qa/reg-desktop.png;
+.qa/mobile-regression-contact-sheet.jpg.
+
+Protection and limits
+---------------------
+Protected hashes checked against task-series snapshot: HTML/SEO, loader,
+background, project modal/data, Drive configuration and services, bitmap assets,
+QR, CNAME, robots.txt and sitemap.xml unchanged. About files retain the previous
+touch fixes. Shared navbar CSS/JS intentionally changes on all four pages.
+No physical iOS/Android device available; actual Safari/device behavior remains
+unverified. No commit, push or deployment performed.

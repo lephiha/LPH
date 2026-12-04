@@ -1,0 +1,94 @@
+NGUYỄN KHÁNH LY & FITX MUSIC — PROJECT INTEGRATION
+Ngày kiểm tra: 04/12/2026. Local: http://127.0.0.1:5500/LPH/.
+
+KẾT QUẢ
+Thêm đúng 2 dự án vào nguồn assets/js/data.js:
+  khanhly / nguyen-khanh-ly — Website Nguyễn Khánh Ly.
+  fitx-music / fitx-music — FitX Music.
+Cả hai featured:false, featuredOrder:null; order lần lượt 5 và 6.
+Projects hiện có 7 dự án, dùng card/modal chung. Giữ nguyên 5 project cũ.
+Home vẫn đúng LANDVIA, Kế toán, CRM Maneki, Event tiệc doanh nhân.
+HTML index.html giữ nguyên hoàn toàn trong lượt này.
+
+NỘI DUNG
+Khánh Ly: giữ nội dung brief, TypeScript là công nghệ được xác nhận;
+card có TypeScript/UI/UX/Web Design. Không bổ sung framework hoặc backend.
+Lĩnh vực Health, Wellness & Entrepreneurship; Project Owner & Fullstack Developer;
+11/2026 — Hiện tại; Đang phát triển.
+7 mục phạm vi chức năng có ghi chú đang phát triển, không đánh dấu tất cả đã xong.
+
+FitX Music: Vue.js/Golang; card thêm tag Web App đúng brief.
+Fullstack Developer, End-to-End Development, Production.
+Không có property timeline và không có hàng thời gian trong modal.
+Chỉ 3 chức năng được cung cấp: nghe nhạc, playlist FitX, truy cập nhạc tập luyện.
+Không thêm tính năng tìm kiếm/yêu thích/upload/quản trị/phân quyền vào mô tả.
+Kiến trúc chỉ gồm FitX Music Web Application → Vue.js Frontend → Golang Backend.
+Không đưa database, storage, streaming protocol hoặc hạ tầng chưa xác nhận.
+
+CTA
+Khánh Ly: Truy cập website ↗ — https://khanhly.coreplus.vn/
+FitX: Truy cập FitX Music ↗ — https://fitxmusic.coreplus.vn/
+Cả hai target=_blank, rel=noopener noreferrer; không có nút GitHub.
+Click card mở modal, không chuyển trực tiếp đến website.
+
+ẢNH
+Sử dụng đúng screenshot hiện có trong repository:
+  assets/images/khanhly/image.png: 1783×887, 495491 bytes.
+  assets/images/fitxmusic/image.png: 1847×902, 667776 bytes.
+Product Owner đã xác nhận ảnh FitX Music được phép công khai khi được hỏi về
+phần tài khoản quản trị hiển thị trong screenshot. Không truy cập tài khoản.
+Kiểm tra riêng bằng browser chưa đăng nhập: website FitX trả 200 và chuyển tới
+/login?redirect=/. Không dùng screenshot login làm cover vì đã có ảnh được duyệt.
+
+Xuất WebP quality 0.92, giữ nguyên kích thước/tỷ lệ/nội dung và PNG nguồn:
+  khanhly/cover.webp: 76184 bytes, giảm khoảng 85%.
+  fitxmusic/cover.webp: 143764 bytes, giảm khoảng 78%.
+Mỗi project có gallery 1 ảnh và public:true. Tự ẩn prev/next/dots khi chỉ 1 ảnh;
+có thể thêm ảnh được duyệt vào gallery theo schema hiện tại.
+
+MỞ RỘNG NHỎ TRÊN MODAL CHUNG
+industry: string tùy chọn, dùng làm Lĩnh vực; fallback category như cũ.
+scope: string tùy chọn, hiện hàng Phạm vi khi có giá trị.
+Kiến trúc lấy số cột theo số layer thực tế: LANDVIA vẫn 4, FitX 3.
+Mobile vẫn hiển thị kiến trúc 1 cột. Không tạo modal hoặc component riêng.
+
+KIỂM THỬ
+PASS: data có 7 project; 5 project gốc deep-equal trước/sau.
+PASS: featured Home giữ nguyên đúng 4 ID và thứ tự.
+PASS: projects.html có tên và mô tả mới trong HTML gốc, kể cả khi tắt JS.
+PASS: ảnh cover và ảnh trong modal tải/giải mã thành công.
+PASS: 7 modal mở/đóng, ESC trả focus về đúng project card.
+PASS: CTA chính xác, tab mới và noopener/noreferrer; không có GitHub mới.
+PASS: industry/scope/status đúng; FitX không có timeline; field thiếu được ẩn.
+PASS: gallery 1 ảnh ẩn điều khiển; gallery nhiều ảnh/vuốt/reduced motion hồi quy.
+PASS: desktop 1440, tablet 900, mobile 390/320, không tràn ngang.
+PASS: SEO metadata/JSON-LD/canonical, robots/sitemap/favicons và một H1 mỗi trang.
+PASS: hồi quy Drive service: album order/publication, cache, MIME, cover, lỗi/quyền.
+PASS: không có lỗi JavaScript trong các flow kiểm thử.
+
+GIỮ NGUYÊN
+Home, About, Contact, navbar, Photography, Album và toàn bộ cấu hình/service
+Google Drive. Không đổi API Key, Folder ID, CNAME, robots.txt, sitemap.xml,
+metadata/canonical hoặc Search Console. Không tạo URL mới cho modal.
+
+FILE THAY ĐỔI
+Sửa:
+  assets/js/data.js
+  assets/js/project-modal.js
+  assets/css/project-modal.css
+  projects.html (build lại card tĩnh)
+Thêm:
+  assets/images/khanhly/cover.webp
+  assets/images/fitxmusic/cover.webp
+  docs/khanhly-fitx-music.txt
+PNG nguồn giữ nguyên, không thêm dependency.
+
+Khi bổ sung nội dung/ảnh: sửa data.js và chạy từ repository:
+  node scripts/build-static-content.mjs
+Giữ featured:false nếu chưa được chọn cho Home.
+
+Bằng chứng ngoài repository: D:/LPH/.qa/ly-music-browser-result.json,
+ly-music-image-results.json, ly-music-test.mjs, ly-music-browser.cjs;
+ảnh khanhly-modal-desktop/mobile.png, fitx-music-modal-desktop/mobile.png.
+
+Chưa commit, push hoặc deploy.

@@ -76,3 +76,13 @@ html,body{background:var(--canvas);color:var(--ink)}body{overflow-x:hidden}::sel
 
 /* Accessible section heading; no change to the contact layout. */
 .contact-section-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+/* Featured-work CTA uses the existing pill theme and sits below the grid. */
+#work>.projects-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:100%;margin:55px auto 0;cursor:pointer}
+#work>.projects-cta span{transition:transform .2s ease}
+#work>.projects-cta:hover span{transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){#work>.projects-cta span{transition:none}#work>.projects-cta:hover span{transform:none}}
+/* Align the Projects introduction with its cards and keep the title readable. */
+.projects-page{padding-inline:max(24px,calc((100% - 1120px)/2))}
+.projects-page>.section-head{margin-bottom:36px}
+.projects-page>h1.display{font-size:clamp(2rem,5.3vw,4.75rem);line-height:1.15;letter-spacing:-.035em;margin:0}
+.projects-page>.projects-lead{max-width:680px;margin:22px 0 48px}

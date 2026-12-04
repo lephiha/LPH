@@ -1,0 +1,22 @@
+/* Decorative layers only; loaded without blocking the first paint. */
+.hero-lanyard .hero-background{contain:paint;pointer-events:none}
+.hero-background>div{position:absolute;pointer-events:none}
+.hero-background .hero-ambient-gradients,.hero-background .hero-dot-grid,.hero-background .hero-paper-grain,.hero-background .hero-bg-stars{inset:0}
+.hero-ambient-gradients{overflow:hidden}
+.hero-ambient-gradient{position:absolute;border-radius:50%;filter:blur(72px);will-change:transform;pointer-events:none}
+.hero-ambient-gradient.warm{width:75%;height:95%;left:38%;top:4%;background:radial-gradient(ellipse,#edb48d36 0%,#f2d5bd18 48%,transparent 72%);animation:hero-ambient-warm 22s ease-in-out infinite}
+.hero-ambient-gradient.moss{width:72%;height:100%;left:-24%;top:-37%;background:radial-gradient(ellipse,#9bac9726 0%,#c6cdbb14 48%,transparent 73%);animation:hero-ambient-moss 24s ease-in-out infinite}
+.hero-card-glow{width:58%;height:82%;right:-4%;top:13%;background:radial-gradient(ellipse,#e7bc9730 0%,#b2bda71c 38%,transparent 70%);filter:blur(45px)}
+.hero-dot-grid{background-image:radial-gradient(circle,#697e701e .8px,transparent 1.2px);background-size:36px 36px}
+.hero-dot-spotlight{left:0;top:0;width:420px;height:420px;opacity:0;background-image:radial-gradient(circle,#8a6b487a 1px,transparent 1.45px);background-size:36px 36px;mask-image:radial-gradient(circle,#000 0%,#000b 26%,transparent 70%);-webkit-mask-image:radial-gradient(circle,#000 0%,#000b 26%,transparent 70%);will-change:transform,opacity}
+.hero-paper-grain{opacity:.03;background-size:160px 160px;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E")}
+.hero-lanyard .hero-particle{animation:hero-bg-drift var(--drift) ease-in-out infinite,hero-bg-twinkle var(--twinkle) ease-in-out infinite;animation-delay:var(--delay);will-change:auto}
+.hero-lanyard .hero-particle.sparkle{background:none}
+.hero-background.is-paused .hero-ambient-gradient,.hero-background.is-paused .hero-particle{animation-play-state:paused}
+@keyframes hero-ambient-warm{0%,100%{transform:translate3d(-2%,-2%,0) scale(1)}50%{transform:translate3d(4%,5%,0) scale(1.06)}}
+@keyframes hero-ambient-moss{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6%,3%,0) scale(1.04)}}
+@keyframes hero-bg-drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--dx),var(--dy),0)}}
+@keyframes hero-bg-twinkle{0%,18%,70%,100%{opacity:0}36%{opacity:var(--alpha)}52%{opacity:calc(var(--alpha) * .45)}}
+@media(max-width:800px){.hero-ambient-gradient{filter:blur(50px)}.hero-ambient-gradient.warm{width:120%;height:65%;left:5%;top:32%}.hero-ambient-gradient.moss{width:110%;height:60%;left:-40%;top:-8%}.hero-card-glow{width:125%;height:62%;right:-13%;top:42%;filter:blur(35px)}}
+@media(hover:none),(pointer:coarse){.hero-dot-spotlight{display:none;will-change:auto}}
+@media(prefers-reduced-motion:reduce){.hero-background .hero-ambient-gradient,.hero-lanyard .hero-particle{animation:none;will-change:auto}.hero-lanyard .hero-particle{opacity:.12}.hero-dot-spotlight{display:none;will-change:auto}}
