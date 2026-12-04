@@ -1,0 +1,14 @@
+{
+  "name": "Lê Phi Hà",
+  "short_name": "Phi Hà",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#fffdf8",
+  "theme_color": "#fffdf8",
+  "icons": [
+    {"src":"assets/images/favicon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"assets/images/favicon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

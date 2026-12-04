@@ -1,0 +1,193 @@
+SEO & GOOGLE SEARCH INDEXING — LÊ PHI HÀ
+Ngày kiểm tra: 04/12/2026
+Production: https://phiha.landvia.vn/
+Local: http://127.0.0.1:5500/LPH/
+
+1. KẾT QUẢ
+
+Đã hoàn thiện source SEO local, chưa commit/push/deploy.
+Google Search Console đã tự xác minh theo xác nhận của Product Owner.
+Không thêm verification token, meta tag hoặc file xác minh giả.
+
+Homepage SEO title: Lê Phi Hà — Software Engineer & Photographer
+Homepage Open Graph/Twitter title: Lê Phi Hà
+Site name: Lê Phi Hà
+Description tiếng Việt, riêng cho từng trang, đồng bộ SEO/Open Graph/Twitter.
+lang="vi", robots index/follow/max-image-preview:large, canonical HTTPS.
+Giữ ảnh OG chân dung 1200×630, URL tuyệt đối trên domain chính thức.
+Favicon ICO 16/32/48; PNG 16/32/48/192/512; Apple touch icon 180.
+Các favicon được xuất từ logo có sẵn, không đổi nhận diện hoặc logo gốc.
+
+2. CANONICAL, SITEMAP VÀ INDEXABILITY
+
+Trang chủ:
+  https://phiha.landvia.vn/
+Photography:
+  https://phiha.landvia.vn/photography.html
+Dự án:
+  https://phiha.landvia.vn/projects.html
+
+Sitemap chỉ chứa 3 URL canonical trên: không /index.html trùng trang chủ,
+không hash section, localhost, GitHub preview, URL media/thumbnail Drive,
+resource key hoặc URL album riêng tư. Không tự đặt ngày lastmod không xác thực.
+
+album.html là template chi tiết cần ID và dữ liệu Drive, không được đưa vào
+sitemap dưới dạng một trang trống. Khi có ID hợp lệ, canonical/og:url/twitter:url
+giữ riêng album.html?id=ID, bỏ tracking/resourcekey khỏi canonical.
+Tên và description album được đồng bộ sau khi lấy metadata công khai.
+Không chặn crawl album, không thêm noindex cho album công khai.
+
+robots.txt cho phép Googlebot và các crawler crawl trang, CSS, JS và ảnh;
+khai báo Sitemap: https://phiha.landvia.vn/sitemap.xml.
+Không dùng robots.txt làm cơ chế bảo vệ dữ liệu riêng tư trên Google Drive.
+
+3. STRUCTURED DATA
+
+Homepage JSON-LD gồm WebSite, Person và ProfilePage:
+- name: Lê Phi Hà.
+- alternateName của WebSite/Person: Phi Hà, Le Phi Ha, Phi Ha, LPH.
+- Person jobTitle: Software Engineer, Fullstack Developer.
+- image: https://phiha.landvia.vn/assets/images/about-portrait.png.
+- alumniOf: Học viện Kỹ thuật Mật mã, đúng nội dung About hiện có.
+- sameAs chỉ gồm 2 profile thực tế đã có trên website:
+  https://github.com/lephiha
+  https://www.facebook.com/le.phi.ha.2025
+- Không thêm social profile, thành tích, ngày tháng hay thông tin cá nhân mới.
+
+Photography và Projects có CollectionPage và BreadcrumbList.
+Đã kiểm tra parse JSON, cấu trúc, tên/alias, quan hệ @id và social URL.
+Đây là kiểm thử source; chưa chạy Google Rich Results Test trên bản mới đã deploy.
+Structured data hỗ trợ hiểu nội dung, không bảo đảm vị trí hay rich result.
+
+4. NỘI DUNG HTML VÀ HEADING
+
+Tên, chuyên môn và trường học đã có trực tiếp trong HTML trang chủ.
+Thay nội dung mẫu cũ của Work/Contact/footer bằng chính nội dung đang hiển thị
+trên website sau khi JavaScript chạy; không viết thêm nội dung marketing.
+Loại bỏ 2 section bridge/craft cũ vốn đã bị marquee.js xóa lúc chạy.
+Danh sách dự án nay có sẵn trong HTML Projects và Home.
+Mỗi trang có đúng một H1; project card trên Projects dùng H2 dưới H1;
+trên Home dùng H3 dưới heading H2 của Work. Heading Contact có nhãn truy cập
+ẩn về mặt thị giác để giữ nguyên bố cục, không dùng để nhồi từ khóa.
+Ảnh dự án có alt theo tên dự án; ảnh chân dung có alt mô tả hiện hành.
+Không thêm meta keywords hoặc nội dung ẩn nhồi các biến thể tên.
+
+Renderer dự án dùng chung cho HTML tĩnh và JS:
+  assets/js/project-markup.js
+Khi đổi dữ liệu ở assets/js/data.js, chạy từ thư mục repository:
+  node scripts/build-static-content.mjs
+Script không cần package bên ngoài, không gọi Drive và chạy lại không đổi output.
+Khi đổi nội dung Contact/footer trong JS, cần đồng bộ HTML gốc tương ứng.
+
+No-JavaScript: ẩn loader để nội dung trang chủ vẫn đọc/nhìn thấy được.
+Gallery Photography vẫn tải qua JavaScript/Drive theo thiết kế hiện có;
+không snapshot ảnh/album riêng tư vào HTML hoặc sitemap. Việc Google đọc từng
+ảnh trong gallery vẫn phụ thuộc vào rendering, quyền Drive và API restrictions.
+
+5. KIỂM THỬ LOCAL — PORT 5500
+
+PASS: HTML/metadata 4 trang, UTF-8, lang vi, canonical đúng và không trùng meta.
+PASS: không có noindex/nofollow ngoài ý muốn.
+PASS: XML sitemap parse được; đúng 3 URL HTTPS duy nhất, không URL ngoài phạm vi.
+PASS: robots cho phép Googlebot/Googlebot-Image crawl trang và các tài nguyên.
+PASS: JSON-LD và thông tin Person/WebSite đúng nguồn hiện có.
+PASS: kích thước OG 1200×630 và toàn bộ favicon PNG/ICO đúng kích thước.
+PASS: 11 URL tài nguyên SEO mới/hiện có trả HTTP 200 tại local.
+PASS: User-Agent Googlebot và JavaScript tắt vẫn đọc được trang chủ, About,
+      4 dự án Home, 4 dự án Projects và social/contact thật trong HTML.
+PASS: Work/Contact/footer sau render giống markup giao diện trước thay đổi
+      (trừ heading Contact chỉ dành cho hỗ trợ truy cập).
+PASS: desktop/mobile không tràn ngang; không có lỗi JavaScript trong test.
+PASS: album title, description và canonical vẫn đồng bộ với metadata Drive.
+PASS: hồi quy 10 album, thứ tự, MIME ảnh/audio/video, cache, quyền truy cập,
+      player audio mobile, media lazy load, lỗi/thử lại, album con.
+PASS: script build nội dung tĩnh chạy lại không phát sinh thay đổi.
+
+User-Agent Googlebot trong trình duyệt kiểm thử không phải request từ IP Google;
+không thay thế URL Inspection hoặc xác nhận website đã nằm trong chỉ mục Google.
+
+6. PRODUCTION HIỆN TẠI — CHƯA ÁP DỤNG BẢN SỬA
+
+Kiểm tra HTTP thực tế, gồm User-Agent Googlebot:
+/                    200
+/photography.html    200
+/projects.html       200
+/robots.txt          404
+/sitemap.xml         404
+/assets/images/og-preview.png 404
+
+Ba trang chính không có header X-Robots-Tag noindex ở thời điểm kiểm tra.
+Production còn dùng metadata cũ; các file SEO mới hiện chỉ ở local.
+Không tuyên bố robots/sitemap/OG mới đang hoạt động trên production trước publish.
+
+7. CNAME, GIAO DIỆN VÀ DRIVE
+
+Checkout ban đầu không có file CNAME (cả filesystem và danh sách Git tracked).
+Không tạo, sửa hoặc xóa CNAME; không chỉnh DNS/custom domain/GitHub Pages settings.
+Domain production vẫn truy cập HTTPS thành công trong kiểm thử chỉ đọc.
+API Key, Folder ID, config.js, Drive service, gallery/lightbox/media player,
+CSS Photography, hero 3D và các component animation được giữ nguyên.
+page.js chỉ bổ sung đồng bộ SEO description của album, không đổi truy vấn Drive.
+
+8. CÁC FILE THAY ĐỔI TRONG LƯỢT SEO NÀY
+
+Sửa:
+  index.html
+  photography.html
+  projects.html
+  album.html
+  assets/js/main.js
+  assets/js/projects-page.js
+  assets/js/contact-footer.js
+  assets/js/photography/page.js
+  assets/css/style.css
+
+Thêm:
+  robots.txt
+  sitemap.xml
+  site.webmanifest
+  favicon.ico
+  assets/images/favicon-16.png
+  assets/images/favicon-32.png
+  assets/images/favicon-48.png
+  assets/images/favicon-192.png
+  assets/images/favicon-512.png
+  assets/images/apple-touch-icon.png
+  assets/js/project-markup.js
+  scripts/build-static-content.mjs
+  docs/seo-indexing-report.txt
+
+Các thay đổi sẵn có từ những lượt trước được giữ nguyên, không đưa vào commit.
+Không thêm dependency hoặc thay đổi cơ chế hosting.
+
+9. SAU KHI PRODUCT OWNER XÁC NHẬN PUBLISH
+
+Chưa thực hiện các bước sau vì chưa được phép commit/push/deploy:
+1. Đưa các file mới vào đúng root publish của GitHub Pages.
+2. Kiểm tra production robots.txt/sitemap.xml/OG/favicon đều trả 200,
+   MIME phù hợp, canonical và JSON-LD đúng domain.
+3. Trong Search Console đã xác minh, gửi sitemap:
+   https://phiha.landvia.vn/sitemap.xml
+4. Dùng URL Inspection / Test live URL cho 3 URL canonical, xem rendered HTML,
+   khả năng crawl, canonical Google nhận diện; yêu cầu indexing nếu phù hợp.
+5. Kiểm tra Rich Results Test cho ProfilePage và BreadcrumbList.
+6. Theo dõi Pages/Indexing và hiệu suất các truy vấn tên sau khi Google recrawl.
+
+Sitemap và yêu cầu indexing giúp khám phá nội dung, không bảo đảm được index
+ngay lập tức hoặc bảo đảm thứ hạng cho bất kỳ từ khóa nào.
+
+NGUỒN GOOGLE CHÍNH THỨC
+https://developers.google.com/search/docs/appearance/site-names
+https://developers.google.com/search/docs/appearance/structured-data/profile-page
+https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+https://developers.google.com/search/docs/appearance/favicon-in-search
+https://support.google.com/webmasters/answer/9008080
+
+BẰNG CHỨNG KIỂM THỬ — D:/LPH/.qa (ngoài repository website)
+seo-indexing-static-result.json
+seo-indexing-browser-result.json
+seo-indexing-production-before.json
+seo-indexing-production-googlebot.json
+seo-indexing-check.py
+seo-indexing-browser.cjs

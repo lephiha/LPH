@@ -1,5 +1,4 @@
 import { projects } from './data.js';
-const root = document.querySelector('.projects-directory');
-const icon = (kind, url, label) => url ? `<a class="project-card__icon" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">${kind}</a>` : '';
-root.innerHTML = projects.sort((a,b)=>a.order-b.order).map((project)=>`<article class="project-card"><div class="project-card__media"><img src="${project.image}" alt="${project.title}" loading="lazy">${project.websiteUrl ? `<a class="project-card__media-link" href="${project.websiteUrl}" target="_blank" rel="noopener noreferrer" aria-label="Mở ${project.websiteLabel}">↗</a>` : ''}</div><div class="project-card__body"><div class="project-card__tags"><span>${project.category}</span>${project.tags.map(tag=>`<span>${tag}</span>`).join('')}</div><h3 class="project-card__title">${project.title}</h3><p class="project-card__description">${project.description}</p><div class="project-card__links"><a class="project-card__website" href="${project.websiteUrl}" target="_blank" rel="noopener noreferrer">${project.websiteLabel} ↗</a><div class="project-card__socials">${icon('GH',project.githubUrl,'GitHub của Lê Phi Hà')}${icon('f',project.facebookUrl,'Facebook của Lê Phi Hà')}</div></div></div></article>`).join('');
-root.querySelectorAll('.project-card__website').forEach((link) => { if (!link.getAttribute('href')) link.remove(); });
+import { projectCards } from './project-markup.js';
+const root=document.querySelector('.projects-directory');
+if(root)root.innerHTML=projectCards([...projects].sort((a,b)=>a.order-b.order),'h2');

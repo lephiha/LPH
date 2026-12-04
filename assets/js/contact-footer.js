@@ -4,7 +4,7 @@
   if (headerLogo) { headerLogo.classList.add('logo-wordmark'); headerLogo.href = 'index.html#top'; headerLogo.innerHTML = wordmark; }
   const contact = document.querySelector('#contact');
   if (contact) {
-    contact.innerHTML = `
+    contact.innerHTML = `<h2 class="contact-section-title" id="contact-title">Liên hệ</h2>
       <div class="section-head"><span class="eyebrow">05 — KẾT NỐI CÙNG PHI HÀ</span><span class="section-index">05 / 05</span></div>
       <div class="contact-grid">
         <div class="contact-left">

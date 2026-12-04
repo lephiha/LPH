@@ -146,7 +146,12 @@ async function load({background=false,force=false}={}){
       const params=new URLSearchParams(location.search),id=params.get('id');
       if(!id){state('Bạn muốn xem album nào?','Trở về My Albums để chọn một bộ ảnh.');return;}
       const data=await service.album(id,params.get('resourcekey')||'',{includeSummaries:false});if(ticket!==run)return;
-      document.title=data.folder.name+' — LPH Photography';document.getElementById('album-title').textContent=data.folder.name;
+      document.title=data.folder.name+' | Lê Phi Hà';
+      document.querySelector('meta[property="og:title"]').content=document.title;
+      document.querySelector('meta[name="twitter:title"]').content=document.title;
+      const seoDescription=`Khám phá album ${data.folder.name} trong kho ảnh của Lê Phi Hà, lưu giữ những khoảnh khắc, hành trình và câu chuyện qua ống kính.`;
+      for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])document.querySelector(selector).content=seoDescription;
+      document.getElementById('album-title').textContent=data.folder.name;
       document.getElementById('album-description').textContent=`${data.photos.length} ảnh${data.albums.length?' · '+data.albums.length+' album con':''}`;
       if(data.media.length)document.getElementById('album-description').textContent+=` · ${data.media.length} audio / video`;
       breadcrumbs(data.path);document.getElementById('subalbums').hidden=!data.albums.length;document.getElementById('subalbums-count').textContent=`${data.albums.length} album`;
